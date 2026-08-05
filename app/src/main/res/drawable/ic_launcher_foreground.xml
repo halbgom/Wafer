@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Gold Coin in background -->
+    <path
+        android:pathData="M66,32 A12,12 0 1,1 66,56 A12,12 0 1,1 66,32 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="54"
+                android:startY="32"
+                android:endX="78"
+                android:endY="56"
+                android:type="linear">
+                <item android:color="#FDE047" android:offset="0.0" />
+                <item android:color="#D97706" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Coin Inner detail -->
+    <path
+        android:pathData="M66,37 A7,7 0 1,1 66,51 A7,7 0 1,1 66,37 Z"
+        android:fillColor="#00000000"
+        android:strokeColor="#FEF08A"
+        android:strokeWidth="1.5" />
+
+    <!-- Wallet Body Back Layer -->
+    <path
+        android:pathData="M30,38 C30,34.7 32.7,32 36,32 L60,32 C63.3,32 66,34.7 66,38 L66,42 L30,42 Z"
+        android:fillColor="#052E24" />
+
+    <!-- Main Wallet Body -->
+    <path
+        android:pathData="M28,42 C28,38.7 30.7,36 34,36 L74,36 C77.3,36 80,38.7 80,42 L80,72 C80,75.3 77.3,78 74,78 L34,78 C30.7,78 28,75.3 28,72 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="28"
+                android:startY="36"
+                android:endX="80"
+                android:endY="78"
+                android:type="linear">
+                <item android:color="#10B981" android:offset="0.0" />
+                <item android:color="#047857" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Wallet Front Pocket Curve -->
+    <path
+        android:pathData="M28,52 L74,52 C77.3,52 80,54.7 80,58 L80,72 C80,75.3 77.3,78 74,78 L34,78 C30.7,78 28,75.3 28,72 Z"
+        android:fillColor="#065F46" />
+
+    <!-- Wallet Strap Flap -->
+    <path
+        android:pathData="M62,50 C62,47.8 63.8,46 66,46 L80,46 L80,64 L66,64 C63.8,64 62,62.2 62,60 Z"
+        android:fillColor="#044E3A" />
+
+    <!-- Gold Metallic Clasp Button -->
+    <path
+        android:pathData="M68,52 A3,3 0 1,1 68,58 A3,3 0 1,1 68,52 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="65"
+                android:startY="52"
+                android:endX="71"
+                android:endY="58"
+                android:type="linear">
+                <item android:color="#FEF08A" android:offset="0.0" />
+                <item android:color="#F59E0B" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Growth Trendline & Arrow Overlay -->
+    <path
+        android:pathData="M26,68 L42,54 L52,62 L78,36"
+        android:fillColor="#00000000"
+        android:strokeColor="#6EE7B7"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Growth Arrowhead -->
+    <path
+        android:pathData="M78,36 L68,37 L77,46 Z"
+        android:fillColor="#6EE7B7" />
+
+</vector>

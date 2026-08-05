@@ -1,0 +1,8 @@
+{
+  "name": "وَفِّر",
+  "description": "تطبيق إدارة الراتب الشهري، تصنيف المصروفات، الميزانيات والتوفير الذكي",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
