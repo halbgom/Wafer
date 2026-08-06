@@ -98,23 +98,29 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     val currentSalaryCycle: StateFlow<SalaryCycle> = combine(
         salaryState,
-        _selectedCycleOffset
-    ) { salary, offset ->
+        _selectedCycleOffset,
+        settingsState
+    ) { salary, offset, settings ->
         val payday = salary?.paydayOfMonth ?: 27
-        SalaryCycleUtils.getSalaryCycle(payday = payday, offsetMonths = offset)
+        val lang = settings?.language ?: "ar"
+        SalaryCycleUtils.getSalaryCycle(payday = payday, offsetMonths = offset, lang = lang)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
-        initialValue = SalaryCycleUtils.getSalaryCycle(payday = 27, offsetMonths = 0)
+        initialValue = SalaryCycleUtils.getSalaryCycle(payday = 27, offsetMonths = 0, lang = "ar")
     )
 
-    val availableSalaryCycles: StateFlow<List<SalaryCycle>> = salaryState.map { salary ->
+    val availableSalaryCycles: StateFlow<List<SalaryCycle>> = combine(
+        salaryState,
+        settingsState
+    ) { salary, settings ->
         val payday = salary?.paydayOfMonth ?: 27
-        SalaryCycleUtils.getAvailableCycles(payday = payday, count = 12)
+        val lang = settings?.language ?: "ar"
+        SalaryCycleUtils.getAvailableCycles(payday = payday, count = 12, lang = lang)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
-        initialValue = SalaryCycleUtils.getAvailableCycles(payday = 27, count = 12)
+        initialValue = SalaryCycleUtils.getAvailableCycles(payday = 27, count = 12, lang = "ar")
     )
 
     // Transactions filtered specifically by the active salary cycle date range

@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.utils.LocalizationUtils
 
 data class LanguageOption(
     val code: String,
@@ -134,7 +135,7 @@ fun PreferencesSetupScreen(
                         Spacer(modifier = Modifier.height(16.dp))
 
                         Text(
-                            text = "أوشكت على الوصول! 🚀",
+                            text = "${LocalizationUtils.getString("pref_setup_title", selectedLanguage)} 🚀",
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -144,7 +145,7 @@ fun PreferencesSetupScreen(
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Text(
-                            text = "اختر لغتك وعملتك المفضلة للبدء",
+                            text = LocalizationUtils.getString("pref_setup_subtitle", selectedLanguage),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -172,7 +173,7 @@ fun PreferencesSetupScreen(
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
-                                    text = "اختر لغة التطبيق",
+                                    text = LocalizationUtils.getString("settings_language", selectedLanguage),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -267,7 +268,7 @@ fun PreferencesSetupScreen(
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
-                                    text = "اختر العملة المعتمدة",
+                                    text = LocalizationUtils.getString("settings_currency", selectedLanguage),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -378,7 +379,7 @@ fun PreferencesSetupScreen(
                             horizontalArrangement = Arrangement.Center
                         ) {
                             Text(
-                                text = "متابعة",
+                                text = LocalizationUtils.getString("onboarding_next", selectedLanguage),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White

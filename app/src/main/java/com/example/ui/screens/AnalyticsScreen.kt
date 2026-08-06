@@ -129,10 +129,10 @@ fun AnalyticsScreen(
         Spacer(modifier = Modifier.height(8.dp))
 
         val infoBannerText = when (activeSubTab) {
-            0 -> "📊 التقارير المالية والتحليلات: توضح توزيع مصاريفك بحسب الفئات والمقارنة بين إجمالي الدخل والمصاريف لمساعدتك في فهم نمط استهلاكك."
-            1 -> "🏷️ الميزانيات: تتيح لك تحديد سقف مالي اختياري لكل فئة مصروف لمراقبة حدود إنفاقك الشهرية والتحكم بها."
-            2 -> "🎯 الأهداف المالية: تساعدك على ادخار مبالغ محددة لشراء منتجات، حث مالي للطوارئ، أو التخطيط لمشاريع مستقبلية."
-            else -> "📝 سجل المعاملات: يعرض كافة مصاريفك ودخلك بالتفصيل مع إمكانية البحث والفلترة والسحب للتعديل أو الحذف."
+            0 -> getString("analytics_banner_analytics")
+            1 -> getString("analytics_banner_budgets")
+            2 -> getString("analytics_banner_goals")
+            else -> getString("analytics_banner_transactions")
         }
 
         TabInfoBannerCard(infoText = infoBannerText)

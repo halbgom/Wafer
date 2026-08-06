@@ -136,12 +136,17 @@ fun TransactionsScreen(
                         IconButton(onClick = { selectedIds = emptySet() }) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "إلغاء التحديد",
+                                contentDescription = getString("transactions_deselect_all"),
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         }
+                        val selectedCntText = try {
+                            String.format(getString("transactions_selected_cnt"), selectedIds.size)
+                        } catch (_: Exception) {
+                            "Selected: ${selectedIds.size}"
+                        }
                         Text(
-                            text = "محدد: ${selectedIds.size}",
+                            text = selectedCntText,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -161,7 +166,7 @@ fun TransactionsScreen(
                         ) {
                             Icon(
                                 imageVector = if (selectedIds.size == transactions.size) Icons.Default.Deselect else Icons.Default.SelectAll,
-                                contentDescription = "تحديد الكل",
+                                contentDescription = getString("transactions_select_all"),
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         }
@@ -175,7 +180,7 @@ fun TransactionsScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Share,
-                                contentDescription = "مشاركة المعاملات المحددة",
+                                contentDescription = getString("transactions_share_selected"),
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         }
@@ -192,7 +197,7 @@ fun TransactionsScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
-                                contentDescription = "حذف المعاملات المحددة",
+                                contentDescription = getString("transactions_delete_selected"),
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
@@ -261,10 +266,10 @@ fun TransactionsScreen(
             }
             items(PaymentMethod.entries, key = { it.name }) { method ->
                 val label = when (method) {
-                    PaymentMethod.SMS_BANK -> "رسالة بنكية (SMS)"
-                    PaymentMethod.CASH -> getString("dashboard_tx_cash")
-                    PaymentMethod.CREDIT_CARD -> getString("dashboard_tx_card")
-                    PaymentMethod.BANK_TRANSFER -> getString("dashboard_tx_transfer")
+                    PaymentMethod.SMS_BANK -> getString("payment_sms_bank")
+                    PaymentMethod.CASH -> getString("payment_cash")
+                    PaymentMethod.CREDIT_CARD -> getString("payment_credit_card")
+                    PaymentMethod.BANK_TRANSFER -> getString("payment_bank_transfer")
                 }
                 FilterChip(
                     selected = filterState.paymentMethod == method,
@@ -309,26 +314,26 @@ fun TransactionsScreen(
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(bottom = 80.dp)
             ) {
                 items(transactions, key = { it.id }) { tx ->
-                    val cat = catMap[tx.categoryId]
-                    val catName = cat?.getLocalizedName(currentLanguage) ?: "عام"
                     val isSelected = tx.id in selectedIds
+                    val cat = catMap[tx.categoryId]
+                    val catName = cat?.getLocalizedName(currentLanguage) ?: getString("transactions_all_categories")
 
                     val dismissState = rememberSwipeToDismissBoxState(
                         confirmValueChange = { dismissValue ->
-                            val isSwipeRight = if (isRtl) dismissValue == SwipeToDismissBoxValue.EndToStart else dismissValue == SwipeToDismissBoxValue.StartToEnd
-                            val isSwipeLeft = if (isRtl) dismissValue == SwipeToDismissBoxValue.StartToEnd else dismissValue == SwipeToDismissBoxValue.EndToStart
-
-                            if (isSwipeRight) {
-                                onDeleteTransaction(tx)
-                                true
-                            } else if (isSwipeLeft) {
-                                transactionToEdit = tx
-                                false
-                            } else {
-                                false
+                            when (dismissValue) {
+                                SwipeToDismissBoxValue.StartToEnd -> {
+                                    onDeleteTransaction(tx)
+                                    true
+                                }
+                                SwipeToDismissBoxValue.EndToStart -> {
+                                    transactionToEdit = tx
+                                    false
+                                }
+                                else -> false
                             }
                         }
                     )
@@ -337,34 +342,31 @@ fun TransactionsScreen(
                         state = dismissState,
                         backgroundContent = {
                             val direction = dismissState.dismissDirection
-                            val isSwipeRight = if (isRtl) direction == SwipeToDismissBoxValue.EndToStart else direction == SwipeToDismissBoxValue.StartToEnd
-                            val isSwipeLeft = if (isRtl) direction == SwipeToDismissBoxValue.StartToEnd else direction == SwipeToDismissBoxValue.EndToStart
-
-                            val color = when {
-                                isSwipeRight -> MaterialTheme.colorScheme.errorContainer
-                                isSwipeLeft -> MaterialTheme.colorScheme.primaryContainer
+                            val color = when (direction) {
+                                SwipeToDismissBoxValue.StartToEnd -> MaterialTheme.colorScheme.errorContainer
+                                SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.primaryContainer
                                 else -> Color.Transparent
                             }
-                            val alignment = when {
-                                isSwipeRight -> if (isRtl) Alignment.CenterEnd else Alignment.CenterStart
-                                isSwipeLeft -> if (isRtl) Alignment.CenterStart else Alignment.CenterEnd
+                            val alignment = when (direction) {
+                                SwipeToDismissBoxValue.StartToEnd -> Alignment.CenterStart
+                                SwipeToDismissBoxValue.EndToStart -> Alignment.CenterEnd
                                 else -> Alignment.Center
                             }
-                            val icon = when {
-                                isSwipeRight -> Icons.Default.Delete
-                                isSwipeLeft -> Icons.Default.Edit
+                            val icon = when (direction) {
+                                SwipeToDismissBoxValue.StartToEnd -> Icons.Default.Delete
+                                SwipeToDismissBoxValue.EndToStart -> Icons.Default.Edit
                                 else -> null
                             }
-                            val iconTint = when {
-                                isSwipeRight -> MaterialTheme.colorScheme.onErrorContainer
-                                isSwipeLeft -> MaterialTheme.colorScheme.onPrimaryContainer
+                            val iconTint = when (direction) {
+                                SwipeToDismissBoxValue.StartToEnd -> MaterialTheme.colorScheme.onErrorContainer
+                                SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.onPrimaryContainer
                                 else -> MaterialTheme.colorScheme.onSurface
                             }
 
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .clip(RoundedCornerShape(16.dp))
+                                    .clip(RoundedCornerShape(18.dp))
                                     .background(color)
                                     .padding(horizontal = 20.dp),
                                 contentAlignment = alignment
@@ -383,7 +385,7 @@ fun TransactionsScreen(
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(16.dp))
+                                    .clip(RoundedCornerShape(18.dp))
                                     .combinedClickable(
                                         onClick = {
                                             if (isMultiSelectMode) {
@@ -393,13 +395,21 @@ fun TransactionsScreen(
                                         onLongClick = {
                                             selectedIds = if (isSelected) selectedIds - tx.id else selectedIds + tx.id
                                         }
+                                    )
+                                    .then(
+                                        if (isSelected) Modifier.border(
+                                            width = 2.dp,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            shape = RoundedCornerShape(18.dp)
+                                        ) else Modifier
                                     ),
-                                shape = RoundedCornerShape(16.dp),
+                                shape = RoundedCornerShape(18.dp),
                                 colors = CardDefaults.cardColors(
-                                    containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f) else MaterialTheme.colorScheme.surface
+                                    containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+                                    else if (!tx.isConfirmed && tx.isSmsAutoImported) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                                    else MaterialTheme.colorScheme.surface
                                 ),
-                                border = if (isSelected) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
-                                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                                elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 4.dp else 1.dp)
                             ) {
                                 Column(modifier = Modifier.padding(14.dp)) {
                                     Row(
@@ -410,18 +420,19 @@ fun TransactionsScreen(
                                             Checkbox(
                                                 checked = isSelected,
                                                 onCheckedChange = { checked ->
-                                                    selectedIds = if (checked) selectedIds + tx.id else selectedIds - tx.id
+                                                    selectedIds = if (checked == true) selectedIds + tx.id else selectedIds - tx.id
                                                 }
                                             )
                                             Spacer(modifier = Modifier.width(8.dp))
                                         }
 
+                                        // Icon Container
                                         Box(
                                             modifier = Modifier
-                                                .size(44.dp)
+                                                .size(46.dp)
                                                 .clip(CircleShape)
                                                 .background(
-                                                    if (tx.type == TransactionType.INCOME) Color(0xFF10B981).copy(alpha = 0.2f)
+                                                    if (tx.type == TransactionType.INCOME) Color(0xFF10B981).copy(alpha = 0.18f)
                                                     else MaterialTheme.colorScheme.primaryContainer
                                                 ),
                                             contentAlignment = Alignment.Center
@@ -435,44 +446,57 @@ fun TransactionsScreen(
 
                                         Spacer(modifier = Modifier.width(12.dp))
 
+                                        // Title & Category Row
                                         Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = tx.title,
-                                                style = MaterialTheme.typography.titleMedium,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.onSurface
-                                            )
                                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Surface(
-                                                    shape = RoundedCornerShape(8.dp),
-                                                    color = MaterialTheme.colorScheme.surfaceVariant
-                                                ) {
-                                                    Text(
-                                                        text = catName,
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                        color = MaterialTheme.colorScheme.primary,
-                                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                                    )
-                                                }
+                                                Text(
+                                                    text = tx.title,
+                                                    style = MaterialTheme.typography.titleMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.onSurface
+                                                )
                                                 if (tx.isSmsAutoImported) {
                                                     Spacer(modifier = Modifier.width(6.dp))
                                                     Surface(
-                                                        shape = RoundedCornerShape(8.dp),
-                                                        color = if (tx.isConfirmed) Color(0xFF10B981).copy(alpha = 0.15f) else Color(0xFFF97316).copy(alpha = 0.15f)
+                                                        shape = RoundedCornerShape(6.dp),
+                                                        color = if (tx.isConfirmed) Color(0xFF10B981).copy(alpha = 0.15f) else Color(0xFFF59E0B).copy(alpha = 0.2f)
                                                     ) {
                                                         Text(
-                                                            text = if (tx.isConfirmed) "SMS مؤكد" else "SMS غير مؤكد",
+                                                            text = if (tx.isConfirmed) getString("transactions_sms_confirmed") else getString("transactions_sms_unconfirmed"),
                                                             style = MaterialTheme.typography.labelSmall,
-                                                            fontWeight = FontWeight.Bold,
-                                                            color = if (tx.isConfirmed) Color(0xFF059669) else Color(0xFFEA580C),
-                                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                            color = if (tx.isConfirmed) Color(0xFF059669) else Color(0xFFD97706),
+                                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                                            fontWeight = FontWeight.Bold
                                                         )
                                                     }
                                                 }
                                             }
+
+                                            Spacer(modifier = Modifier.height(2.dp))
+
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Text(
+                                                    text = catName,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                    fontWeight = FontWeight.Medium
+                                                )
+                                                Spacer(modifier = Modifier.width(8.dp))
+                                                val methodLabel = when (tx.paymentMethod) {
+                                                    PaymentMethod.SMS_BANK -> getString("payment_sms_bank")
+                                                    PaymentMethod.CASH -> getString("payment_cash")
+                                                    PaymentMethod.CREDIT_CARD -> getString("payment_credit_card")
+                                                    PaymentMethod.BANK_TRANSFER -> getString("payment_bank_transfer")
+                                                }
+                                                Text(
+                                                    text = "• $methodLabel",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                                                )
+                                            }
                                         }
 
+                                        // Amount Display
                                         Column(horizontalAlignment = Alignment.End) {
                                             Text(
                                                 text = "${if (tx.type == TransactionType.INCOME) "+" else "-"}${String.format("%.1f", tx.amount)} $currencySymbol",
@@ -483,68 +507,73 @@ fun TransactionsScreen(
                                         }
                                     }
 
+                                    // Unconfirmed SMS Action & Banner Bar
+                                    if (tx.isSmsAutoImported && !tx.isConfirmed) {
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        Surface(
+                                            shape = RoundedCornerShape(10.dp),
+                                            color = Color(0xFFFEF3C7),
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    modifier = Modifier.weight(1f)
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.Warning,
+                                                        contentDescription = null,
+                                                        tint = Color(0xFFD97706),
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                    Spacer(modifier = Modifier.width(6.dp))
+                                                    Text(
+                                                        text = getString("transactions_sms_warning_banner"),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = Color(0xFF92400E),
+                                                        fontWeight = FontWeight.Medium
+                                                    )
+                                                }
+
+                                                Button(
+                                                    onClick = { onConfirmSmsTransaction(tx) },
+                                                    colors = ButtonDefaults.buttonColors(
+                                                        containerColor = Color(0xFFD97706),
+                                                        contentColor = Color.White
+                                                    ),
+                                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                                                    shape = RoundedCornerShape(8.dp),
+                                                    modifier = Modifier.height(30.dp)
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.Check,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(14.dp)
+                                                    )
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Text(
+                                                        text = getString("transactions_confirm_btn"),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = FontWeight.Bold
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+
                                     if (tx.notes.isNotBlank()) {
                                         Spacer(modifier = Modifier.height(6.dp))
                                         Text(
-                                            text = "${getString("dashboard_tx_name")}: ${tx.notes}",
+                                            text = tx.notes,
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
-                                    }
-
-                                    // Unconfirmed SMS Banner & Confirm Action Button
-                                    if (tx.isSmsAutoImported && !tx.isConfirmed) {
-                                        Spacer(modifier = Modifier.height(8.dp))
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .clip(RoundedCornerShape(10.dp))
-                                                .background(Color(0xFFFFF7ED))
-                                                .border(1.dp, Color(0xFFF97316), RoundedCornerShape(10.dp))
-                                                .padding(horizontal = 10.dp, vertical = 6.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.SpaceBetween
-                                        ) {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                modifier = Modifier.weight(1f)
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Default.Warning,
-                                                    contentDescription = null,
-                                                    tint = Color(0xFFEA580C),
-                                                    modifier = Modifier.size(18.dp)
-                                                )
-                                                Spacer(modifier = Modifier.width(6.dp))
-                                                Text(
-                                                    text = "مستبعدة من التقارير والميزانية حتى تأكيدها",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = Color(0xFFC2410C),
-                                                    fontWeight = FontWeight.SemiBold
-                                                )
-                                            }
-
-                                            Button(
-                                                onClick = { onConfirmSmsTransaction(tx) },
-                                                shape = RoundedCornerShape(8.dp),
-                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
-                                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981))
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Default.Check,
-                                                    contentDescription = null,
-                                                    tint = Color.White,
-                                                    modifier = Modifier.size(14.dp)
-                                                )
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Text(
-                                                    text = "تأكيد",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = Color.White
-                                                )
-                                            }
-                                        }
                                     }
 
                                     Spacer(modifier = Modifier.height(4.dp))
@@ -584,34 +613,35 @@ private fun shareTransactions(
     lang: String
 ) {
     if (txs.isEmpty()) return
+    fun getString(key: String): String = LocalizationUtils.getString(key, lang)
     val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale(lang))
     val sb = StringBuilder()
-    sb.append("📋 تقرير المعاملات المحددة من تطبيق وَقَر (WAFER):\n\n")
+    sb.append("${getString("share_report_header")}\n\n")
 
     txs.forEachIndexed { index, tx ->
-        val catName = catMap[tx.categoryId]?.getLocalizedName(lang) ?: "عام"
-        val typeStr = if (tx.type == TransactionType.INCOME) "إيداع +" else "مصروف -"
+        val catName = catMap[tx.categoryId]?.getLocalizedName(lang) ?: getString("transactions_all_categories")
+        val typeStr = if (tx.type == TransactionType.INCOME) "+" else "-"
         val dateStr = dateFormat.format(Date(tx.dateEpochMs))
         sb.append("${index + 1}. ${tx.title}\n")
-        sb.append("   المبلغ: $typeStr${String.format("%.1f", tx.amount)} $currency\n")
-        sb.append("   الفئة: $catName | التاريخ: $dateStr\n")
+        sb.append("   ${getString("share_amount_label")}: $typeStr${String.format("%.1f", tx.amount)} $currency\n")
+        sb.append("   ${getString("share_category_label")}: $catName | ${getString("share_date_label")}: $dateStr\n")
         if (tx.notes.isNotBlank()) {
-            sb.append("   ملاحظات: ${tx.notes}\n")
+            sb.append("   ${getString("share_notes_label")}: ${tx.notes}\n")
         }
         sb.append("\n")
     }
 
     val totalIncome = txs.filter { it.type == TransactionType.INCOME }.sumOf { it.amount }
     val totalExpense = txs.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amount }
-    sb.append("📊 إجمالي الإيداعات: ${String.format("%.1f", totalIncome)} $currency\n")
-    sb.append("📊 إجمالي المصاريف: ${String.format("%.1f", totalExpense)} $currency\n")
-    sb.append("💰 الصافي: ${String.format("%.1f", totalIncome - totalExpense)} $currency")
+    sb.append("${getString("share_total_income")}: ${String.format("%.1f", totalIncome)} $currency\n")
+    sb.append("${getString("share_total_expense")}: ${String.format("%.1f", totalExpense)} $currency\n")
+    sb.append("${getString("share_net_balance")}: ${String.format("%.1f", totalIncome - totalExpense)} $currency")
 
     val sendIntent = Intent().apply {
         action = Intent.ACTION_SEND
         putExtra(Intent.EXTRA_TEXT, sb.toString())
         type = "text/plain"
     }
-    val shareIntent = Intent.createChooser(sendIntent, "مشاركة المعاملات المحددة")
+    val shareIntent = Intent.createChooser(sendIntent, getString("transactions_share_selected"))
     context.startActivity(shareIntent)
 }

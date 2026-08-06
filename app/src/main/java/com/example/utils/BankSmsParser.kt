@@ -61,51 +61,44 @@ object BankSmsParser {
         Pattern.compile("""(?:Store|POS|Terminal)\s*:?\s*([^\d\.\n,;،]+)""", Pattern.CASE_INSENSITIVE)
     )
 
-    /**
-     * Checks if sender is a whitelisted bank/wallet or if sender name is valid.
-     * Rejects personal phone numbers (+96279..., 079..., etc.)
-     */
     fun isSenderApproved(sender: String): Boolean {
-        if (sender.isBlank()) return true // Allow fallback if sender is unknown
+        if (sender.isBlank()) return true
         val cleanSender = sender.trim().lowercase()
         val isPhoneNumber = cleanSender.matches(Regex("""^\+?\d{7,15}$"""))
         if (isPhoneNumber) {
-            return false // Reject raw personal numbers
+            return false
         }
         return approvedSenders.any { cleanSender.contains(it) }
     }
 
-    /**
-     * Parses SMS body and returns ParsedSmsTransaction or null if invalid/marketing.
-     */
-    fun parseMessage(body: String, sender: String = "", timestampMs: Long = System.currentTimeMillis()): ParsedSmsTransaction? {
+    fun parseMessage(
+        body: String,
+        sender: String = "",
+        timestampMs: Long = System.currentTimeMillis(),
+        lang: String = "ar"
+    ): ParsedSmsTransaction? {
         if (body.isBlank()) return null
 
-        // 1. Validate Sender
         if (sender.isNotBlank() && !isSenderApproved(sender)) {
             return null
         }
 
-        // 2. Reject Promotional / Marketing / OTP Messages
         if (ignoreKeywords.any { body.contains(it, ignoreCase = true) }) {
             return null
         }
 
-        // 3. Strict Keyword Validation
         val isExpense = expenseKeywords.any { body.contains(it, ignoreCase = true) }
         val isIncome = incomeKeywords.any { body.contains(it, ignoreCase = true) }
 
-        if (!isExpense && !isIncome) return null // Not a valid bank transaction
+        if (!isExpense && !isIncome) return null
 
         val type = if (isIncome && !isExpense) TransactionType.INCOME else TransactionType.EXPENSE
 
-        // 4. Clean text from date patterns and card numbers to prevent false amount matching
         val cleanedBody = body
             .replace(Regex("""\d{4}/\d{2}/\d{2}"""), "")
             .replace(Regex("""\d{2}/\d{2}/\d{4}"""), "")
             .replace(Regex("""\*+\d{4}"""), "")
 
-        // Extract Amount
         var amount: Double? = null
         for (regex in amountRegexes) {
             val matcher = regex.matcher(cleanedBody)
@@ -121,7 +114,6 @@ object BankSmsParser {
 
         if (amount == null || amount <= 0) return null
 
-        // Extract Merchant
         var merchant = ""
         for (regex in merchantRegexes) {
             val matcher = regex.matcher(cleanedBody)
@@ -134,11 +126,15 @@ object BankSmsParser {
             }
         }
 
+        val bankLabel = LocalizationUtils.getString("sms_parser_bank", lang)
+        val defaultBankSmsLabel = LocalizationUtils.getString("sms_parser_bank_sms", lang)
         if (merchant.isBlank()) {
-            merchant = if (sender.isNotBlank()) "بنك ($sender)" else "رسالة بنكية"
+            merchant = if (sender.isNotBlank()) "$bankLabel ($sender)" else defaultBankSmsLabel
         }
 
-        val title = if (type == TransactionType.INCOME) "إيداع بنكي: $merchant" else "مصروف: $merchant"
+        val depositPrefix = LocalizationUtils.getString("sms_parser_deposit", lang)
+        val expensePrefix = LocalizationUtils.getString("sms_parser_expense", lang)
+        val title = if (type == TransactionType.INCOME) "$depositPrefix: $merchant" else "$expensePrefix: $merchant"
         val categoryId = guessCategoryId(body + " " + merchant)
 
         return ParsedSmsTransaction(
@@ -160,11 +156,18 @@ object BankSmsParser {
             listOf("محطة", "بنزين", "وقود", "أوبر", "كريم", "تكسي", "gas", "shell", "manaseer", "uber", "careem", "taxi").any { lower.contains(it) } -> 4
             listOf("صيدلية", "مستشفى", "طبيب", "عيادة", "دواء", "pharmacy", "hospital", "clinic", "health").any { lower.contains(it) } -> 5
             listOf("كهرباء", "ماء", "فاتورة", "إنترنت", "زين", "أورانج", "أمنية", "stc", "bill", "electricity", "water").any { lower.contains(it) } -> 6
-            else -> 1 // General / Default
+            else -> 1
         }
     }
 
-    fun toTransactionEntity(parsed: ParsedSmsTransaction): TransactionEntity {
+    fun toTransactionEntity(parsed: ParsedSmsTransaction, lang: String = "ar"): TransactionEntity {
+        val notePattern = LocalizationUtils.getString("sms_parser_unconfirmed_note", lang)
+        val formattedNote = try {
+            String.format(notePattern, parsed.merchant)
+        } catch (_: Exception) {
+            "SMS (${parsed.merchant})"
+        }
+
         return TransactionEntity(
             title = parsed.title,
             amount = parsed.amount,
@@ -172,10 +175,9 @@ object BankSmsParser {
             dateEpochMs = parsed.dateEpochMs,
             type = parsed.type,
             paymentMethod = PaymentMethod.SMS_BANK,
-            notes = "غير مؤكد - تم الالتقاط تلقائياً عبر SMS (${parsed.merchant}) - يرجى المراجعة",
+            notes = formattedNote,
             isSmsAutoImported = true,
             isConfirmed = false
         )
     }
 }
-

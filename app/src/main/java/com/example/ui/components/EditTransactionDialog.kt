@@ -19,6 +19,7 @@ import com.example.data.local.entities.PaymentMethod
 import com.example.data.local.entities.TransactionEntity
 import com.example.data.local.entities.TransactionType
 import com.example.utils.FoodEmojiUtils
+import com.example.utils.LocalizationUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,6 +30,8 @@ fun EditTransactionDialog(
     onDismiss: () -> Unit,
     onConfirm: (TransactionEntity) -> Unit
 ) {
+    fun getString(key: String): String = LocalizationUtils.getString(key, currentLanguage)
+
     var title by remember { mutableStateOf(transaction.title) }
     var amountText by remember { mutableStateOf(transaction.amount.toString()) }
     var selectedType by remember { mutableStateOf(transaction.type) }
@@ -52,7 +55,7 @@ fun EditTransactionDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "تعديل بيانات المعاملة",
+                    text = getString("dialog_edit_tx_title"),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
@@ -71,14 +74,14 @@ fun EditTransactionDialog(
                             selected = selectedType == TransactionType.EXPENSE,
                             onClick = { selectedType = TransactionType.EXPENSE }
                         )
-                        Text(text = "مصروف")
+                        Text(text = getString("dashboard_tx_expense"))
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(
                             selected = selectedType == TransactionType.INCOME,
                             onClick = { selectedType = TransactionType.INCOME }
                         )
-                        Text(text = "دخل")
+                        Text(text = getString("dashboard_tx_income"))
                     }
                 }
 
@@ -86,7 +89,7 @@ fun EditTransactionDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = FoodEmojiUtils.attachEmojiIfMatched(it) },
-                    label = { Text("اسم المعاملة / التاجر") },
+                    label = { Text(getString("dashboard_tx_name")) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp)
@@ -96,7 +99,7 @@ fun EditTransactionDialog(
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = it },
-                    label = { Text("المبلغ") },
+                    label = { Text(getString("dashboard_tx_amount")) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
@@ -105,7 +108,7 @@ fun EditTransactionDialog(
 
                 // Category Dropdown
                 val selectedCat = categories.find { it.id == selectedCategoryId }
-                val catName = selectedCat?.getLocalizedName(currentLanguage) ?: "اختر الفئة"
+                val catName = selectedCat?.getLocalizedName(currentLanguage) ?: getString("transactions_all_categories")
 
                 ExposedDropdownMenuBox(
                     expanded = categoryExpanded,
@@ -115,7 +118,7 @@ fun EditTransactionDialog(
                         value = catName,
                         onValueChange = {},
                         readOnly = true,
-                        label = { Text("الفئة") },
+                        label = { Text(getString("tab_categories")) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded) },
                         leadingIcon = { Icon(Icons.Default.Category, contentDescription = null) },
                         modifier = Modifier
@@ -141,10 +144,10 @@ fun EditTransactionDialog(
 
                 // Payment Method Dropdown
                 val methodText = when (selectedPaymentMethod) {
-                    PaymentMethod.SMS_BANK -> "SMS البنك"
-                    PaymentMethod.CREDIT_CARD -> "بطاقة ائتمان"
-                    PaymentMethod.BANK_TRANSFER -> "تحويل بنكي"
-                    PaymentMethod.CASH -> "نقداً"
+                    PaymentMethod.SMS_BANK -> getString("payment_sms_bank")
+                    PaymentMethod.CREDIT_CARD -> getString("payment_credit_card")
+                    PaymentMethod.BANK_TRANSFER -> getString("payment_bank_transfer")
+                    PaymentMethod.CASH -> getString("payment_cash")
                 }
 
                 ExposedDropdownMenuBox(
@@ -155,7 +158,7 @@ fun EditTransactionDialog(
                         value = methodText,
                         onValueChange = {},
                         readOnly = true,
-                        label = { Text("طريقة الدفع") },
+                        label = { Text(getString("dashboard_tx_payment_method")) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = paymentExpanded) },
                         leadingIcon = { Icon(Icons.Default.Payment, contentDescription = null) },
                         modifier = Modifier
@@ -169,10 +172,10 @@ fun EditTransactionDialog(
                     ) {
                         PaymentMethod.entries.forEach { method ->
                             val label = when (method) {
-                                PaymentMethod.SMS_BANK -> "SMS البنك"
-                                PaymentMethod.CREDIT_CARD -> "بطاقة ائتمان"
-                                PaymentMethod.BANK_TRANSFER -> "تحويل بنكي"
-                                PaymentMethod.CASH -> "نقداً"
+                                PaymentMethod.SMS_BANK -> getString("payment_sms_bank")
+                                PaymentMethod.CREDIT_CARD -> getString("payment_credit_card")
+                                PaymentMethod.BANK_TRANSFER -> getString("payment_bank_transfer")
+                                PaymentMethod.CASH -> getString("payment_cash")
                             }
                             DropdownMenuItem(
                                 text = { Text(label) },
@@ -189,7 +192,7 @@ fun EditTransactionDialog(
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = { Text("ملاحظات") },
+                    label = { Text(getString("dashboard_tx_name")) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
                 )
@@ -199,7 +202,7 @@ fun EditTransactionDialog(
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("إلغاء")
+                        Text(getString("dialog_cancel"))
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
@@ -217,7 +220,7 @@ fun EditTransactionDialog(
                         },
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("حفظ التغييرات")
+                        Text(getString("dialog_edit_tx_save"))
                     }
                 }
             }

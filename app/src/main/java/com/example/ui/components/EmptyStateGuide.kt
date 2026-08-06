@@ -18,12 +18,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.utils.LocalizationUtils
 
 @Composable
 fun EmptyStateGuide(
+    currentLanguage: String = "ar",
     onAddClick: () -> Unit,
     onScanSmsClick: () -> Unit
 ) {
+    fun getString(key: String): String = LocalizationUtils.getString(key, currentLanguage)
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -58,13 +62,13 @@ fun EmptyStateGuide(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
                     Text(
-                        text = "لا توجد مصاريف أو معاملات بعد",
+                        text = getString("empty_guide_title"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "دليل البداية السريعة وإرشادات التحكم",
+                        text = getString("empty_guide_subtitle"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -76,22 +80,22 @@ fun EmptyStateGuide(
             GuideStepItem(
                 icon = Icons.Default.Sms,
                 iconColor = Color(0xFF10B981),
-                title = "التقاط الرسائل البنكية تلقائياً (SMS)",
-                description = "يقرأ التطبيق إشعارات الشراء والإيداع فور وصولها من بنكك ويضيف المصروف تلقائياً."
+                title = getString("empty_guide_sms_title"),
+                description = getString("empty_guide_sms_desc")
             )
 
             GuideStepItem(
                 icon = Icons.Default.Add,
                 iconColor = MaterialTheme.colorScheme.primary,
-                title = "إضافة المصاريف يدوياً",
-                description = "اضغط على زر الزائد (+) لإدخال مصاريف أو إيرادات جديدة مع تحديد الفئة وطريقة الدفع."
+                title = getString("empty_guide_add_title"),
+                description = getString("empty_guide_add_desc")
             )
 
             GuideStepItem(
                 icon = Icons.Default.Swipe,
                 iconColor = Color(0xFFF59E0B),
-                title = "إيماءات السحب الذكية",
-                description = "اسحب المعاملة لليمين للحذف الفوري (مع إمكانية التراجع)، أو اسحب للسيار لتعديل تفاصيلها."
+                title = getString("empty_guide_swipe_title"),
+                description = getString("empty_guide_swipe_desc")
             )
 
             Row(
@@ -109,7 +113,7 @@ fun EmptyStateGuide(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(text = "إضافة مصروف", style = MaterialTheme.typography.labelLarge)
+                    Text(text = getString("dashboard_add_expense_btn"), style = MaterialTheme.typography.labelLarge)
                 }
 
                 OutlinedButton(
@@ -123,7 +127,7 @@ fun EmptyStateGuide(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(text = "فحص SMS", style = MaterialTheme.typography.labelLarge)
+                    Text(text = getString("empty_guide_scan_sms_btn"), style = MaterialTheme.typography.labelLarge)
                 }
             }
         }

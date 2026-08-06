@@ -154,6 +154,7 @@ fun WaferMainApp(
     // 1. Mandatory Google Sign In Gate
     if (!isUserLoggedIn) {
         GoogleLoginGateScreen(
+            currentLanguage = currentLang,
             onGoogleSignInClick = onGoogleSignInClick
         )
         return
@@ -175,6 +176,7 @@ fun WaferMainApp(
     // 3. Onboarding Gate (Auto-skipped if isOnboardingDone is true)
     if (!isOnboardingDone) {
         OnboardingScreen(
+            currentLanguage = currentLang,
             isUserLoggedIn = isUserLoggedIn,
             onCompleteOnboarding = { viewModel.completeOnboarding() },
             onGoogleSignInClick = {
@@ -188,6 +190,7 @@ fun WaferMainApp(
     // Biometric Security Lock Gate
     if (isBiometricOn && !isUnlocked) {
         BiometricLockScreen(
+            currentLanguage = currentLang,
             onUnlockSuccess = { viewModel.unlockApp() }
         )
         return

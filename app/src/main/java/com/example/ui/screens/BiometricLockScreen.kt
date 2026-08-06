@@ -32,11 +32,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import com.example.utils.BiometricAuthManager
+import com.example.utils.LocalizationUtils
 
 @Composable
 fun BiometricLockScreen(
+    currentLanguage: String = "ar",
     onUnlockSuccess: () -> Unit
 ) {
+    fun getString(key: String): String = LocalizationUtils.getString(key, currentLanguage)
+
     val context = LocalContext.current
     val activity = context as? FragmentActivity
     val biometricAuthManager = remember(context) { BiometricAuthManager(context) }
@@ -45,8 +49,8 @@ fun BiometricLockScreen(
         if (activity != null) {
             biometricAuthManager.showBiometricPrompt(
                 activity = activity,
-                title = "التحقق من الهوية",
-                subtitle = "يرجى تأكيد بصمة الأصبع أو رمز الأمان للوصول للبيانات",
+                title = getString("biometric_title"),
+                subtitle = getString("biometric_subtitle"),
                 onSuccess = onUnlockSuccess,
                 onError = { error ->
                     Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
@@ -90,7 +94,7 @@ fun BiometricLockScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "تطبيق وَفِّر مقفل للخصوصية",
+                text = getString("biometric_title"),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
@@ -99,7 +103,7 @@ fun BiometricLockScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "يرجى المصادقة ببصمة اليد أو رمز الأمان للوصول لبياناتك المالية",
+                text = getString("biometric_subtitle"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -120,7 +124,7 @@ fun BiometricLockScreen(
                 )
                 Spacer(modifier = Modifier.size(12.dp))
                 Text(
-                    text = "المصادقة ببصمة الأصبع / رمز الأمان الآن",
+                    text = getString("biometric_btn"),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )

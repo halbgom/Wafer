@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+import com.example.utils.LocalizationUtils
 import com.google.firebase.auth.FirebaseAuth
 
 data class OnboardingPage(
@@ -58,32 +59,35 @@ data class OnboardingPage(
 
 @Composable
 fun OnboardingScreen(
+    currentLanguage: String = "ar",
     onCompleteOnboarding: () -> Unit,
     onGoogleSignInClick: () -> Unit,
     isUserLoggedIn: Boolean = FirebaseAuth.getInstance().currentUser != null
 ) {
+    fun getString(key: String): String = LocalizationUtils.getString(key, currentLanguage)
+
     val pages = listOf(
         OnboardingPage(
-            title = "إدارة الراتب والميزانية الشهرية",
-            description = "تحكم كامل بالراتب الشهري وتصنيف مصروفاتك بدقة لتحقيق التوفير وتفادي الديون.",
+            title = getString("onboarding_p1_title"),
+            description = getString("onboarding_p1_desc"),
             icon = Icons.Default.AccountBalance,
             badgeColor = Color(0xFF0F766E)
         ),
         OnboardingPage(
-            title = "تنبيهات ذكية للميزانيات",
-            description = "إشعارات فورية وتنبيهات مخصصة عند الاقتراب أو تجاوز السقف المحدد لكل فئة.",
+            title = getString("onboarding_p2_title"),
+            description = getString("onboarding_p2_desc"),
             icon = Icons.Default.NotificationsActive,
             badgeColor = Color(0xFFF59E0B)
         ),
         OnboardingPage(
-            title = "تقارير بيانية وتتبع المصروفات",
-            description = "رسوم بيانية تحليلية واضحة لمتابعة مصروفاتك وإدارة ميزانيتك بذكاء.",
+            title = getString("onboarding_p3_title"),
+            description = getString("onboarding_p3_desc"),
             icon = Icons.Default.BarChart,
             badgeColor = Color(0xFF1A73E8)
         ),
         OnboardingPage(
-            title = "مزامنة سحابية وحماية بالبصمة",
-            description = "نسخ احتياطي مشفر محلياً ومزامنة آمنة عبر أجهزتك مع حماية بصمة اليد.",
+            title = getString("onboarding_p4_title"),
+            description = getString("onboarding_p4_desc"),
             icon = Icons.Default.Lock,
             badgeColor = Color(0xFF10B981)
         )
@@ -226,7 +230,7 @@ fun OnboardingScreen(
                         shape = RoundedCornerShape(16.dp)
                     ) {
                         Text(
-                            text = "التالي",
+                            text = getString("onboarding_next"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -248,7 +252,7 @@ fun OnboardingScreen(
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    text = "متابعة",
+                                    text = getString("onboarding_next"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
@@ -277,7 +281,7 @@ fun OnboardingScreen(
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    text = "تسجيل الدخول باستخدام Google",
+                                    text = getString("onboarding_google_signin"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
@@ -295,7 +299,7 @@ fun OnboardingScreen(
                             shape = RoundedCornerShape(16.dp)
                         ) {
                             Text(
-                                text = "تخطي والدخول كزائر",
+                                text = getString("onboarding_skip_guest"),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold
                             )

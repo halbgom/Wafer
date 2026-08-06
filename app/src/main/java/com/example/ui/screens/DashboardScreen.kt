@@ -14,47 +14,44 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Payment
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Receipt
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.Sms
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.TrendingUp
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Divider
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import com.example.ui.viewmodel.BudgetAlert
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -80,13 +77,10 @@ import com.example.data.local.entities.TransactionType
 import com.example.ui.components.BudgetAlertBanner
 import com.example.ui.components.EditTransactionDialog
 import com.example.ui.components.EmptyStateGuide
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.History
+import com.example.ui.viewmodel.BudgetAlert
+import com.example.utils.LocalizationUtils
 import com.example.utils.SalaryCycle
 import com.example.utils.SalaryCycleUtils
-import com.example.utils.LocalizationUtils
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -226,7 +220,7 @@ fun DashboardScreen(
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = if (currentLanguage == "ar") activeCycle.labelAr else activeCycle.labelEn,
+                                        text = activeCycle.getLabel(currentLanguage),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -245,7 +239,7 @@ fun DashboardScreen(
                                     onDismissRequest = { showCycleArchiveMenu = false }
                                 ) {
                                     Text(
-                                        text = "سجل وأرشيف الأشهر السابقة:",
+                                        text = getString("dashboard_archive_title"),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -256,7 +250,7 @@ fun DashboardScreen(
                                         DropdownMenuItem(
                                             text = {
                                                 Text(
-                                                    text = if (currentLanguage == "ar") cycle.labelAr else cycle.labelEn,
+                                                    text = cycle.getLabel(currentLanguage),
                                                     fontWeight = if (cycle.cycleIndex == selectedCycleOffset) FontWeight.Bold else FontWeight.Normal,
                                                     color = if (cycle.cycleIndex == selectedCycleOffset) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                                 )
@@ -447,14 +441,19 @@ fun DashboardScreen(
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
+                                        val dailyPillLabel = try {
+                                            String.format(getString("dashboard_daily_limit_pill"), daysRemainingInCycle)
+                                        } catch (_: Exception) {
+                                            "${getString("dashboard_daily_limit")} ($daysRemainingInCycle):"
+                                        }
                                         Text(
-                                            text = "المصروف اليومي الموصى به ($daysRemainingInCycle يوم متبقٍ):",
+                                            text = dailyPillLabel,
                                             style = MaterialTheme.typography.labelSmall,
                                             color = Color.White.copy(alpha = 0.95f)
                                         )
                                     }
                                     Text(
-                                        text = "${String.format("%.1f", dailyAllowance)} $currency / يوم",
+                                        text = "${String.format("%.1f", dailyAllowance)} $currency / ${getString("dashboard_per_day_unit")}",
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = Color.White
@@ -481,7 +480,7 @@ fun DashboardScreen(
                         onClick = { showAddTransactionDialog = true }
                     )
                     QuickActionCard(
-                        title = "قراءة SMS",
+                        title = getString("dashboard_scan_sms"),
                         icon = Icons.Default.Sms,
                         color = Color(0xFF10B981).copy(alpha = 0.15f),
                         textColor = Color(0xFF059669),
@@ -536,6 +535,7 @@ fun DashboardScreen(
             if (transactions.isEmpty()) {
                 item {
                     EmptyStateGuide(
+                        currentLanguage = currentLanguage,
                         onAddClick = { showAddTransactionDialog = true },
                         onScanSmsClick = onScanSms
                     )
@@ -804,7 +804,7 @@ fun EditSalaryDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = "اختيار يوم نزول الراتب بحرية (من 1 إلى 31):",
+                    text = getString("dashboard_payday_selection_title"),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -823,11 +823,16 @@ fun EditSalaryDialog(
                         onClick = { if (payday > 1) payday-- },
                         modifier = Modifier.size(36.dp)
                     ) {
-                        Icon(imageVector = Icons.Default.Remove, contentDescription = "تقليل اليوم")
+                        Icon(imageVector = Icons.Default.Remove, contentDescription = "Decrease Day")
                     }
 
+                    val paydayLabel = try {
+                        String.format(getString("dashboard_payday_day_label"), payday)
+                    } catch (_: Exception) {
+                        "Day $payday"
+                    }
                     Text(
-                        text = "يوم $payday في الشهر",
+                        text = paydayLabel,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -837,7 +842,7 @@ fun EditSalaryDialog(
                         onClick = { if (payday < 31) payday++ },
                         modifier = Modifier.size(36.dp)
                     ) {
-                        Icon(imageVector = Icons.Default.Add, contentDescription = "زيادة اليوم")
+                        Icon(imageVector = Icons.Default.Add, contentDescription = "Increase Day")
                     }
                 }
 
@@ -884,5 +889,3 @@ fun EditSalaryDialog(
         }
     }
 }
-
-

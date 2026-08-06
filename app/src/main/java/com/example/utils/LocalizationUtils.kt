@@ -40,6 +40,7 @@ object LocalizationUtils {
         "dashboard_quick_add_expense" to mapOf("ar" to "+ إضافة مصروف", "en" to "+ Add Expense", "fr" to "+ Ajouter Dépense", "es" to "+ Añadir Gasto"),
         "dashboard_quick_add_income" to mapOf("ar" to "+ إضافة دخل", "en" to "+ Add Income", "fr" to "+ Ajouter Revenu", "es" to "+ Añadir Ingreso"),
         "dashboard_add_expense_btn" to mapOf("ar" to "إضافة مصروف", "en" to "Add Expense", "fr" to "Ajouter Dépense", "es" to "Añadir Gasto"),
+        "dashboard_scan_sms" to mapOf("ar" to "قراءة SMS", "en" to "Scan SMS", "fr" to "Scanner SMS", "es" to "Escanear SMS"),
         "dashboard_budgets_btn" to mapOf("ar" to "الميزانيات", "en" to "Budgets", "fr" to "Budgets", "es" to "Presupuestos"),
         "dashboard_recent_transactions" to mapOf("ar" to "آخر المعاملات المالية", "en" to "Recent Transactions", "fr" to "Transactions Récentes", "es" to "Transacciones Recientes"),
         "dashboard_view_all" to mapOf("ar" to "عرض الكل", "en" to "View All", "fr" to "Voir Tout", "es" to "Ver Todo"),
@@ -60,6 +61,25 @@ object LocalizationUtils {
         "dashboard_tx_gpay" to mapOf("ar" to "Google Pay", "en" to "Google Pay", "fr" to "Google Pay", "es" to "Google Pay"),
         "dashboard_tx_transfer" to mapOf("ar" to "تحويل بنكي", "en" to "Bank Transfer", "fr" to "Virement bancaire", "es" to "Transferencia bancaria"),
 
+        "dashboard_archive_title" to mapOf(
+            "ar" to "سجل وأرشيف الأشهر السابقة:",
+            "en" to "Past Months History & Archive:",
+            "fr" to "Historique et Archives des Mois Passés :",
+            "es" to "Historial y Archivo de Meses Anteriores:"
+        ),
+        "dashboard_payday_selection_title" to mapOf(
+            "ar" to "اختيار يوم نزول الراتب بحرية (من 1 إلى 31):",
+            "en" to "Select Payday Date freely (1 to 31):",
+            "fr" to "Choisir le jour de paie (1 à 31) :",
+            "es" to "Seleccionar día de pago (1 a 31):"
+        ),
+        "dashboard_payday_day_label" to mapOf(
+            "ar" to "يوم %d في الشهر",
+            "en" to "Day %d of month",
+            "fr" to "Jour %d du mois",
+            "es" to "Día %d del mes"
+        ),
+
         // Analytics Screen
         "analytics_title" to mapOf("ar" to "التقارير المالية والتحليلات", "en" to "Financial Reports & Analytics", "fr" to "Rapports Financiers & Analyses", "es" to "Informes Financieros y Analítica"),
         "analytics_expense_by_category" to mapOf("ar" to "توزيع المصروفات حسب الفئة", "en" to "Expenses by Category", "fr" to "Dépenses par Catégorie", "es" to "Gastos por Categoría"),
@@ -77,6 +97,22 @@ object LocalizationUtils {
         "transaction_deleted_msg" to mapOf("ar" to "تم حذف المعاملة بنجاح", "en" to "Transaction deleted", "fr" to "Transaction supprimée", "es" to "Transacción eliminada"),
         "transaction_restored_msg" to mapOf("ar" to "تم استرجاع المعاملة المحذوفة بنجاح", "en" to "Transaction restored successfully", "fr" to "Transaction restaurée avec succès", "es" to "Transacción restaurada con éxito"),
 
+        "transactions_sms_confirmed" to mapOf("ar" to "SMS مؤكد", "en" to "Bank SMS Confirmed", "fr" to "SMS Banque Confirmé", "es" to "SMS Banco Confirmado"),
+        "transactions_sms_unconfirmed" to mapOf("ar" to "SMS غير مؤكد", "en" to "Bank SMS Unconfirmed", "fr" to "SMS Banque Non Confirmé", "es" to "SMS Banco Sin Confirmar"),
+        "transactions_sms_warning_banner" to mapOf(
+            "ar" to "مستبعدة من التقارير والميزانية حتى تأكيدها",
+            "en" to "Excluded from analytics & budget until confirmed",
+            "fr" to "Exclus des rapports et budgets jusqu'à confirmation",
+            "es" to "Excluido de informes y presupuestos hasta ser confirmado"
+        ),
+        "transactions_confirm_btn" to mapOf("ar" to "تأكيد", "en" to "Confirm", "fr" to "Confirmer", "es" to "Confirmar"),
+
+        "transactions_selected_cnt" to mapOf("ar" to "محدد: %d", "en" to "Selected: %d", "fr" to "Sélectionné : %d", "es" to "Seleccionado: %d"),
+        "transactions_deselect_all" to mapOf("ar" to "إلغاء التحديد", "en" to "Cancel Selection", "fr" to "Annuler la Sélection", "es" to "Cancelar Selección"),
+        "transactions_select_all" to mapOf("ar" to "تحديد الكل", "en" to "Select All", "fr" to "Tout Sélectionner", "es" to "Seleccionar Todo"),
+        "transactions_share_selected" to mapOf("ar" to "مشاركة المعاملات المحددة", "en" to "Share Selected Transactions", "fr" to "Partager les Transactions Sélectionnées", "es" to "Compartir Transacciones Seleccionadas"),
+        "transactions_delete_selected" to mapOf("ar" to "حذف المعاملات المحددة", "en" to "Delete Selected Transactions", "fr" to "Supprimer les Transactions Sélectionnées", "es" to "Eliminar Transacciones Seleccionadas"),
+
         // Categories & Budgets Screen
         "categories_title" to mapOf("ar" to "تخصيص الفئات والميزانيات", "en" to "Categories & Budget Limits", "fr" to "Catégories et Limites", "es" to "Categorías y Límites"),
         "categories_total_allocated" to mapOf("ar" to "إجمالي سقف الميزانيات المخصصة", "en" to "Total Allocated Budget Limits", "fr" to "Plafond Total des Budgets Alloués", "es" to "Límite Total de Presupuestos Asignados"),
@@ -86,6 +122,11 @@ object LocalizationUtils {
         "categories_budget_limit" to mapOf("ar" to "سقف الميزانية الشهري", "en" to "Monthly Budget Limit", "fr" to "Plafond Budgétaire Mensuel", "es" to "Límite Presupuestario Mensual"),
         "categories_spent" to mapOf("ar" to "المصروف", "en" to "Spent", "fr" to "Dépensé", "es" to "Gastado"),
         "categories_limit" to mapOf("ar" to "السقف", "en" to "Limit", "fr" to "Plafond", "es" to "Límite"),
+        "categories_unrestricted" to mapOf("ar" to "غير محدد (مفتوح)", "en" to "Unrestricted (Open)", "fr" to "Illimité (Ouvert)", "es" to "Sin límite (Abierto)"),
+        "categories_free_budget" to mapOf("ar" to "ميزانية حرة", "en" to "Free Budget", "fr" to "Budget Libre", "es" to "Presupuesto Libre"),
+        "categories_remove_limit" to mapOf("ar" to "إلغاء السقف (مفتوح)", "en" to "Remove Limit (Open)", "fr" to "Supprimer la limite (Ouvert)", "es" to "Quitar límite (Abierto)"),
+        "categories_custom_badge" to mapOf("ar" to "مخصصة", "en" to "Custom", "fr" to "Personnalisée", "es" to "Personalizada"),
+        "categories_customize_emojis" to mapOf("ar" to "تخصيص الفئات والرموز التعبيرية (Emojis)", "en" to "Customize Categories & Emojis", "fr" to "Personnaliser Catégories & Émojis", "es" to "Personalizar Categorías y Emojis"),
 
         // Savings Goals Screen
         "goals_title" to mapOf("ar" to "الأهداف المالية وحصالة الادخار", "en" to "Financial Savings Goals", "fr" to "Objectifs d'Épargne Financière", "es" to "Objetivos de Ahorro Financiero"),
@@ -108,11 +149,292 @@ object LocalizationUtils {
         "settings_backup_restore" to mapOf("ar" to "النسخ الاحتياطي المشفر والاستعادة", "en" to "Encrypted Backup & Restore", "fr" to "Sauvegarde Chiffrée & Restauration", "es" to "Copia de Seguridad Cifrada y Restauración"),
         "settings_export_backup" to mapOf("ar" to "تصدير النسخة", "en" to "Export Backup", "fr" to "Exporter Sauvegarde", "es" to "Exportar Copia"),
         "settings_import_backup" to mapOf("ar" to "استعادة النسخة", "en" to "Import Backup", "fr" to "Importer Sauvegarde", "es" to "Restaurar Copia"),
-        "settings_sync_gpay" to mapOf("ar" to "ربط Google Pay للمزامنة", "en" to "Connect Google Pay for Sync", "fr" to "Connecter Google Pay pour la Synchro", "es" to "Conectar Google Pay para Sincronización")
+        "settings_sync_gpay" to mapOf("ar" to "ربط Google Pay للمزامنة", "en" to "Connect Google Pay for Sync", "fr" to "Connecter Google Pay pour la Synchro", "es" to "Conectar Google Pay para Sincronización"),
+
+        // Empty State Guide
+        "empty_guide_title" to mapOf("ar" to "لا توجد مصاريف أو معاملات بعد", "en" to "No expenses or transactions yet", "fr" to "Aucune dépense ou transaction pour l'instant", "es" to "Sin gastos ni transacciones aún"),
+        "empty_guide_subtitle" to mapOf("ar" to "دليل البداية السريعة وإرشادات التحكم", "en" to "Quick start guide & control instructions", "fr" to "Guide de démarrage rapide et instructions", "es" to "Guía de inicio rápido e instrucciones"),
+        "empty_guide_sms_title" to mapOf("ar" to "التقاط الرسائل البنكية تلقائياً (SMS)", "en" to "Automatic Bank SMS Capture", "fr" to "Capture Automatique des SMS Bancaires", "es" to "Captura Automática de SMS Bancarios"),
+        "empty_guide_sms_desc" to mapOf("ar" to "يقرأ التطبيق إشعارات الشراء والإيداع فور وصولها من بنكك ويضيف المصروف تلقائياً.", "en" to "Reads purchase and deposit SMS notifications from your bank and logs expenses automatically.", "fr" to "Lit les notifications SMS d'achat et de dépôt de votre banque et ajoute automatiquement la dépense.", "es" to "Lee las notificaciones SMS de compra y depósito de su banco y agrega el gasto automáticamente."),
+        "empty_guide_add_title" to mapOf("ar" to "إضافة المصاريف يدوياً", "en" to "Manual Expense Addition", "fr" to "Ajout Manuel de Dépense", "es" to "Adición Manual de Gastos"),
+        "empty_guide_add_desc" to mapOf("ar" to "اضغط على زر الزائد (+) لإدخال مصاريف أو إيرادات جديدة مع تحديد الفئة وطريقة الدفع.", "en" to "Tap (+) to enter new expenses or income with category and payment method selection.", "fr" to "Appuyez sur (+) pour saisir de nouvelles dépenses ou revenus avec catégorie et mode de paiement.", "es" to "Toque (+) para ingresar nuevos gastos o ingresos con categoría y método de pago."),
+        "empty_guide_swipe_title" to mapOf("ar" to "إيماءات السحب الذكية", "en" to "Smart Swipe Gestures", "fr" to "Gestes de Glissement Intelligents", "es" to "Gestos de Deslizamiento Inteligentes"),
+        "empty_guide_swipe_desc" to mapOf("ar" to "اسحب المعاملة لليمين للحذف الفوري (مع إمكانية التراجع)، أو اسحب لليسار لتعديل تفاصيلها.", "en" to "Swipe right for instant delete (with undo option), or swipe left to edit details.", "fr" to "Glissez vers la droite pour supprimer (avec annulation), ou vers la gauche pour modifier.", "es" to "Deslice a la derecha para eliminar (con deshacer), o a la izquierda para editar."),
+        "empty_guide_scan_sms_btn" to mapOf("ar" to "فحص SMS", "en" to "Scan SMS", "fr" to "Scanner SMS", "es" to "Escanear SMS"),
+
+        // Dialogs & Shared Controls
+        "dialog_edit_tx_title" to mapOf("ar" to "تعديل بيانات المعاملة", "en" to "Edit Transaction", "fr" to "Modifier la Transaction", "es" to "Editar Transacción"),
+        "dialog_edit_tx_save" to mapOf("ar" to "حفظ التغييرات", "en" to "Save Changes", "fr" to "Enregistrer les modifications", "es" to "Guardar cambios"),
+        "dialog_cancel" to mapOf("ar" to "إلغاء", "en" to "Cancel", "fr" to "Annuler", "es" to "Cancelar"),
+        "dialog_add" to mapOf("ar" to "إضافة", "en" to "Add", "fr" to "Ajouter", "es" to "Añadir"),
+        "tx_untitled" to mapOf("ar" to "معاملة بدون عنوان", "en" to "Untitled Transaction", "fr" to "Transaction Sans Titre", "es" to "Transacción Sin Título"),
+        "notes_optional" to mapOf("ar" to "الملاحظات (اختياري)", "en" to "Notes (Optional)", "fr" to "Remarques (Optionnel)", "es" to "Notas (Opcional)"),
+
+        // Payment Methods
+        "payment_sms_bank" to mapOf("ar" to "رسالة بنكية (SMS)", "en" to "Bank SMS", "fr" to "SMS Banque", "es" to "SMS Banco"),
+        "payment_cash" to mapOf("ar" to "نقداً (كاش)", "en" to "Cash", "fr" to "Espèces", "es" to "Efectivo"),
+        "payment_credit_card" to mapOf("ar" to "بطاقة ائتمان", "en" to "Credit Card", "fr" to "Carte de Crédit", "es" to "Tarjeta de Crédito"),
+        "payment_bank_transfer" to mapOf("ar" to "تحويل بنكي", "en" to "Bank Transfer", "fr" to "Virement Bancaire", "es" to "Transferencia Bancaria"),
+
+        // SMS Parser Dynamic Localization
+        "sms_parser_bank" to mapOf("ar" to "بنك", "en" to "Bank", "fr" to "Banque", "es" to "Banco"),
+        "sms_parser_bank_sms" to mapOf("ar" to "رسالة بنكية (SMS)", "en" to "Bank SMS", "fr" to "SMS Banque", "es" to "SMS Banco"),
+        "sms_parser_deposit" to mapOf("ar" to "إيداع بنكي", "en" to "Bank Deposit", "fr" to "Dépôt bancaire", "es" to "Depósito bancario"),
+        "sms_parser_expense" to mapOf("ar" to "مصروف", "en" to "Expense", "fr" to "Dépense", "es" to "Gasto"),
+        "sms_parser_purchases" to mapOf("ar" to "مشتريات", "en" to "Purchases", "fr" to "Achats", "es" to "Compras"),
+        "sms_parser_transfer" to mapOf("ar" to "تحويل", "en" to "Transfer", "fr" to "Virement", "es" to "Transferencia"),
+        "sms_parser_unconfirmed" to mapOf("ar" to "غير مؤكدة", "en" to "Unconfirmed", "fr" to "Non confirmé", "es" to "No confirmado"),
+        "sms_parser_unconfirmed_note" to mapOf(
+            "ar" to "غير مؤكدة - التقاط تلقائي عبر SMS (%s) - يرجى المراجعة",
+            "en" to "Unconfirmed - Auto-captured via SMS (%s) - Please review",
+            "fr" to "Non confirmé - Capturé par SMS (%s) - Veuillez vérifier",
+            "es" to "No confirmado - Capturado por SMS (%s) - Por favor revise"
+        ),
+
+        // Sharing Transactions Report
+        "share_report_header" to mapOf(
+            "ar" to "📋 تقرير المعاملات المحددة من تطبيق وَقَر (WAFER):",
+            "en" to "📋 Selected Transactions Report from Wafer App:",
+            "fr" to "📋 Rapport des Transactions Sélectionnées de Wafer :",
+            "es" to "📋 Informe de Transacciones Seleccionadas de Wafer:"
+        ),
+        "share_amount_label" to mapOf("ar" to "المبلغ", "en" to "Amount", "fr" to "Montant", "es" to "Monto"),
+        "share_category_label" to mapOf("ar" to "الفئة", "en" to "Category", "fr" to "Catégorie", "es" to "Categoría"),
+        "share_date_label" to mapOf("ar" to "التاريخ", "en" to "Date", "fr" to "Date", "es" to "Fecha"),
+        "share_notes_label" to mapOf("ar" to "ملاحظات", "en" to "Notes", "fr" to "Remarques", "es" to "Notas"),
+        "share_total_income" to mapOf("ar" to "📊 إجمالي الإيداعات", "en" to "📊 Total Income", "fr" to "📊 Total Revenus", "es" to "📊 Total Ingresos"),
+        "share_total_expense" to mapOf("ar" to "📊 إجمالي المصاريف", "en" to "📊 Total Expenses", "fr" to "📊 Total Dépenses", "es" to "📊 Total Gastos"),
+        "share_net_balance" to mapOf("ar" to "💰 الصافي", "en" to "💰 Net Balance", "fr" to "💰 Solde Net", "es" to "💰 Saldo Neto"),
+
+        // Google Gate & Onboarding & Biometrics
+        "google_gate_welcome" to mapOf("ar" to "مرحباً بك في وَفِّر", "en" to "Welcome to Wafer", "fr" to "Bienvenue sur Wafer", "es" to "Bienvenido a Wafer"),
+        "google_gate_tagline" to mapOf("ar" to "إدارة المصروفات، الميزانية الذكية والتوفير", "en" to "Expense Management, Smart Budget & Savings", "fr" to "Gestion des Dépenses, Budget Intelligent & Épargne", "es" to "Gestión de Gastos, Presupuesto Inteligente y Ahorro"),
+        "google_gate_mandatory_note" to mapOf("ar" to "تسجيل الدخول إجباري لبدء الاستخدام:", "en" to "Sign-in required to begin:", "fr" to "Connexion requise pour commencer :", "es" to "Inicio de sesión requerido para comenzar:"),
+        "google_gate_f1_title" to mapOf("ar" to "حماية أمان بياناتك", "en" to "Data Security Protection", "fr" to "Protection Sécurisée des Données", "es" to "Protección de Seguridad de Datos"),
+        "google_gate_f1_desc" to mapOf("ar" to "ربط سجلاتك بملف شخصي مشفّر وآمن", "en" to "Link your records to an encrypted & secure profile", "fr" to "Liez vos enregistrements à un profil chiffré et sécurisé", "es" to "Vincule sus registros a un perfil encriptado y seguro"),
+        "google_gate_f2_title" to mapOf("ar" to "مزامنة سحابية تلقائية", "en" to "Automatic Cloud Sync", "fr" to "Synchronisation Nuage Automatique", "es" to "Sincronización Automática en la Nube"),
+        "google_gate_f2_desc" to mapOf("ar" to "استرجاع مصروفاتك وميزانياتك في أي وقت", "en" to "Retrieve your expenses and budgets anytime", "fr" to "Récupérez vos dépenses et budgets à tout moment", "es" to "Recupere sus gastos y presupuestos en cualquier momento"),
+        "google_gate_f3_title" to mapOf("ar" to "دخول آمن وسريع بضغطة زر", "en" to "One-Tap Fast Secure Login", "fr" to "Connexion Rapide et Sécurisée", "es" to "Inicio de Sesión Rápido y Seguro"),
+        "google_gate_f3_desc" to mapOf("ar" to "عبر حساب Google الرسمي دون الحاجة لكلمة مرور", "en" to "Via official Google Account without password", "fr" to "Via compte Google officiel sans mot de passe", "es" to "Vía cuenta oficial de Google sin contraseña"),
+        "onboarding_google_signin" to mapOf("ar" to "تسجيل الدخول باستخدام Google", "en" to "Sign in with Google", "fr" to "Se connecter avec Google", "es" to "Iniciar sesión con Google"),
+        "onboarding_skip_guest" to mapOf("ar" to "تخطي والدخول كزائر", "en" to "Skip & Continue as Guest", "fr" to "Passer et Continuer comme Invité", "es" to "Omitir y Continuar como Invitado"),
+
+        "onboarding_p1_title" to mapOf("ar" to "إدارة الراتب والميزانية الشهرية", "en" to "Monthly Salary & Budget Management", "fr" to "Gestion du Salaire Mensuel et du Budget", "es" to "Gestión de Salario Mensual y Presupuesto"),
+        "onboarding_p1_desc" to mapOf("ar" to "تحكم كامل بالراتب الشهري وتصنيف مصروفاتك بدقة لتحقيق التوفير وتفادي الديون.", "en" to "Full control over monthly salary and precise expense categorization for savings and debt avoidance.", "fr" to "Contrôle total sur le salaire mensuel et catégorisation précise pour économiser.", "es" to "Control total del salario mensual y categorización precisa para ahorrar."),
+        "onboarding_p2_title" to mapOf("ar" to "تنبيهات ذكية للميزانيات", "en" to "Smart Budget Alerts", "fr" to "Alertes Budgétaires Intelligentes", "es" to "Alertas Presupuestarias Inteligentes"),
+        "onboarding_p2_desc" to mapOf("ar" to "إشعارات فورية وتنبيهات مخصصة عند الاقتراب أو تجاوز السقف المحدد لكل فئة.", "en" to "Instant notifications and custom alerts when approaching or exceeding category limits.", "fr" to "Notifications instantanées et alertes personnalisées lors de l'approche des limites.", "es" to "Notificaciones instantáneas y alertas personalizadas al acercarse a los límites."),
+        "onboarding_p3_title" to mapOf("ar" to "تقارير بيانية وتتبع المصروفات", "en" to "Visual Reports & Expense Tracking", "fr" to "Rapports Visuels & Suivi des Dépenses", "es" to "Informes Visuales y Seguimiento de Gastos"),
+        "onboarding_p3_desc" to mapOf("ar" to "رسوم بيانية تحليلية واضحة لمتابعة مصروفاتك وإدارة ميزانيتك بذكاء.", "en" to "Clear analytical charts to track spending and manage budgets smartly.", "fr" to "Graphiques analytiques clairs pour suivre vos dépenses et gérer vos budgets.", "es" to "Gráficos analíticos claros para seguir gastos y gestionar presupuestos."),
+        "onboarding_p4_title" to mapOf("ar" to "مزامنة سحابية وحماية بالبصمة", "en" to "Cloud Sync & Biometric Protection", "fr" to "Synchro Nuage & Protection Biométrique", "es" to "Sincronización en Nube y Protección Biométrica"),
+        "onboarding_p4_desc" to mapOf("ar" to "نسخ احتياطي مشفر محلياً ومزامنة آمنة عبر أجهزتك مع حماية بصمة اليد.", "en" to "Locally encrypted backups, secure cloud sync, and fingerprint security.", "fr" to "Sauvegarde chiffrée locale, synchro nuage sécurisée et empreinte digitale.", "es" to "Copia de seguridad encriptada, sincronización segura y huella digital."),
+        "onboarding_next" to mapOf("ar" to "التالي", "en" to "Next", "fr" to "Suivant", "es" to "Siguiente"),
+
+        "biometric_title" to mapOf("ar" to "تطبيق وَفِّر مقفل للخصوصية", "en" to "Wafer App Privacy Lock", "fr" to "Verrou de Confidentialité Wafer", "es" to "Bloqueo de Privacidad de Wafer"),
+        "biometric_subtitle" to mapOf("ar" to "يرجى المصادقة ببصمة اليد أو رمز الأمان للوصول لبياناتك المالية", "en" to "Please authenticate with fingerprint or passcode to access your financial data", "fr" to "Veuillez vous authentifier par empreinte ou code pour accéder aux données", "es" to "Autentíquese con huella o código para acceder a sus datos"),
+        "biometric_btn" to mapOf("ar" to "المصادقة ببصمة الأصبع / رمز الأمان الآن", "en" to "Authenticate with Fingerprint / Passcode Now", "fr" to "Authentification par Empreinte / Code Maintenant", "es" to "Autenticar con Huella / Código Ahora"),
+
+        "pref_setup_title" to mapOf("ar" to "أوشكت على الوصول!", "en" to "Almost There!", "fr" to "Presque Terminé !", "es" to "¡Casi Listo!"),
+        "pref_setup_subtitle" to mapOf("ar" to "يرجى تحديد تفضيلاتك الأساسية لتجربة مالية مخصصة", "en" to "Please set your basic preferences for a tailored financial experience", "fr" to "Veuillez définir vos préférences de base pour une expérience financière personnalisée", "es" to "Configure sus preferencias básicas para una experiencia financiera personalizada"),
+
+        // Salary Cycle Settings & Preview Strings
+        "settings_salary_cycle_title" to mapOf(
+            "ar" to "الجدولة الشهرية وتاريخ نزول الراتب",
+            "en" to "Monthly Schedule & Payday Date",
+            "fr" to "Calendrier Mensuel & Date de Paie",
+            "es" to "Calendario Mensual y Fecha de Pago"
+        ),
+        "settings_salary_cycle_subtitle" to mapOf(
+            "ar" to "تحديد الراتب ويوم النزول لحساب الدورة المالية الشهرية تلقائياً",
+            "en" to "Set salary and payday to auto-calculate monthly cycle",
+            "fr" to "Définir le salaire et la date pour calculer le cycle mensuel",
+            "es" to "Establecer salario y fecha para calcular el ciclo mensual"
+        ),
+        "settings_net_salary_label" to mapOf(
+            "ar" to "مبلغ الراتب الشهري الصافي (%s)",
+            "en" to "Net Monthly Salary Amount (%s)",
+            "fr" to "Montant du Salaire Mensuel Net (%s)",
+            "es" to "Monto del Salario Mensual Neto (%s)"
+        ),
+        "settings_payday_selection" to mapOf(
+            "ar" to "اختيار يوم نزول الراتب بحرية (من 1 إلى 31):",
+            "en" to "Select Payday Date freely (1 to 31):",
+            "fr" to "Choisir le jour de paie (1 à 31) :",
+            "es" to "Seleccionar día de pago (1 a 31):"
+        ),
+        "settings_decrement_day" to mapOf("ar" to "تقليل اليوم", "en" to "Decrease Day", "fr" to "Diminuer le jour", "es" to "Disminuir día"),
+        "settings_increment_day" to mapOf("ar" to "زيادة اليوم", "en" to "Increase Day", "fr" to "Augmenter le jour", "es" to "Aumentar día"),
+        "settings_payday_date_desc" to mapOf(
+            "ar" to "تاريخ نزول الراتب الشهري",
+            "en" to "Monthly Salary Payday Date",
+            "fr" to "Date de Versement du Salaire Mensuel",
+            "es" to "Fecha de Cobro del Salario Mensual"
+        ),
+        "settings_payday_direct_input" to mapOf(
+            "ar" to "أو أدخل رقم اليوم مباشرة (1 - 31)",
+            "en" to "Or enter day number directly (1 - 31)",
+            "fr" to "Ou saisissez directement le jour (1 - 31)",
+            "es" to "O ingrese el día directamente (1 - 31)"
+        ),
+        "settings_cycle_range_title" to mapOf(
+            "ar" to "نطاق الدورة الحالية والمعالجة التلقائية:",
+            "en" to "Current Cycle Range & Auto Processing:",
+            "fr" to "Plage du Cycle Actuel et Traitement Automatique :",
+            "es" to "Rango del Ciclo Actual y Procesamiento Automático:"
+        ),
+        "settings_cycle_note_month_end" to mapOf(
+            "ar" to "💡 ملاحظة: في الأشهر ذات 28 أو 30 يوماً، تحسب الدورة تلقائياً حتى اليوم الأخير من الشهر عند تحديد يوم %d.",
+            "en" to "💡 Note: In months with 28 or 30 days, cycle automatically extends to the last day of the month when day %d is selected.",
+            "fr" to "💡 Remarque : Dans les mois de 28 ou 30 jours, le cycle s'étend automatiquement au dernier jour lors de la sélection du jour %d.",
+            "es" to "💡 Nota: En meses de 28 o 30 días, el ciclo se extiende automáticamente al último día al seleccionar el día %d."
+        ),
+        "settings_cycle_note_regular" to mapOf(
+            "ar" to "💡 يحسب نطاق الدورة المالية تلقائياً من يوم %d إلى اليوم السابق لنزول الراتب القادم.",
+            "en" to "💡 The financial cycle range is automatically calculated from day %d to the day before the next payday.",
+            "fr" to "💡 La plage du cycle financier est calculée automatiquement du jour %d au jour précédant la prochaine paie.",
+            "es" to "💡 El rango del ciclo financiero se calcula automáticamente desde el día %d hasta el día anterior al próximo pago."
+        ),
+        "settings_salary_saved_toast" to mapOf(
+            "ar" to "تم حفظ إعدادات الراتب والدورة الشهرية بنجاح",
+            "en" to "Salary and monthly cycle settings saved successfully",
+            "fr" to "Paramètres du salaire et du cycle enregistrés avec succès",
+            "es" to "Ajustes de salario y ciclo guardados con éxito"
+        ),
+        "settings_save_salary_cycle_btn" to mapOf(
+            "ar" to "حفظ وتطبيق الدورة المالية",
+            "en" to "Save & Apply Financial Cycle",
+            "fr" to "Enregistrer et Appliquer le Cycle Financier",
+            "es" to "Guardar y Aplicar Ciclo Financiero"
+        ),
+
+        // Theme Customization Strings
+        "settings_theme_title" to mapOf(
+            "ar" to "مظهر وتصميم التطبيق",
+            "en" to "App Theme & Appearance",
+            "fr" to "Apparence et Thème",
+            "es" to "Apariencia y Tema"
+        ),
+        "settings_theme_mode" to mapOf(
+            "ar" to "نمط الشاشة:",
+            "en" to "Theme Mode:",
+            "fr" to "Mode de Thème :",
+            "es" to "Modo de Tema:"
+        ),
+        "theme_mode_system" to mapOf("ar" to "تلقائي (النظام)", "en" to "System Default", "fr" to "Système", "es" to "Predeterminado"),
+        "theme_mode_dark" to mapOf("ar" to "داكن", "en" to "Dark", "fr" to "Sombre", "es" to "Oscuro"),
+        "theme_mode_light" to mapOf("ar" to "فاتح", "en" to "Light", "fr" to "Clair", "es" to "Claro"),
+
+        "theme_emerald" to mapOf("ar" to "زمردي", "en" to "Emerald", "fr" to "Émeraude", "es" to "Esmeralda"),
+        "theme_blue" to mapOf("ar" to "أزرق", "en" to "Blue", "fr" to "Bleu", "es" to "Azul"),
+        "theme_purple" to mapOf("ar" to "بنفسجي", "en" to "Purple", "fr" to "Violet", "es" to "Púrpura"),
+        "theme_orange" to mapOf("ar" to "برتقالي", "en" to "Orange", "fr" to "Orange", "es" to "Naranja"),
+        "theme_gold" to mapOf("ar" to "ذهبي", "en" to "Gold", "fr" to "Or", "es" to "Dorado"),
+        "theme_pink" to mapOf("ar" to "وردي", "en" to "Pink", "fr" to "Rose", "es" to "Rosa"),
+        "theme_turquoise" to mapOf("ar" to "فيروزي", "en" to "Turquoise", "fr" to "Turquoise", "es" to "Turquesa"),
+        "theme_cyan" to mapOf("ar" to "سماوي", "en" to "Cyan", "fr" to "Cyan", "es" to "Cian"),
+
+        // Biometrics Toasts & Prompts
+        "biometric_prompt_title" to mapOf("ar" to "تفعيل القفل بالبصمة", "en" to "Enable Fingerprint Lock", "fr" to "Activer le Verrouillage par Empreinte", "es" to "Habilitar Bloqueo por Huella"),
+        "biometric_prompt_subtitle" to mapOf(
+            "ar" to "يرجى تأكيد بصمة الأصبع أو رمز الأمان لتفعيل الحماية",
+            "en" to "Please confirm fingerprint or security code to enable protection",
+            "fr" to "Veuillez confirmer l'empreinte ou le code de sécurité",
+            "es" to "Confirme la huella o el código de seguridad"
+        ),
+        "biometric_enabled_toast" to mapOf(
+            "ar" to "تم تفعيل الحماية بالبصمة بنجاح",
+            "en" to "Fingerprint lock enabled successfully",
+            "fr" to "Verrouillage par empreinte activé avec succès",
+            "es" to "Bloqueo por huella habilitado con éxito"
+        ),
+        "biometric_disabled_toast" to mapOf(
+            "ar" to "تم إلغاء تفعيل القفل بالبصمة",
+            "en" to "Fingerprint lock disabled",
+            "fr" to "Verrouillage par empreinte désactivé",
+            "es" to "Bloqueo por huella deshabilitado"
+        ),
+
+        // Exporting & Backups
+        "settings_exporting_report" to mapOf(
+            "ar" to "جاري إنشاء وتجهيز التقرير...",
+            "en" to "Generating and preparing report...",
+            "fr" to "Génération du rapport en cours...",
+            "es" to "Generando y preparando el informe..."
+        ),
+        "settings_backup_title" to mapOf(
+            "ar" to "إدارة النسخ الاحتياطية",
+            "en" to "Backup Management",
+            "fr" to "Gestion des Sauvegardes",
+            "es" to "Gestión de Copias de Seguridad"
+        ),
+        "settings_backup_subtitle" to mapOf(
+            "ar" to "تصدير، استعادة مشفرة عبر ملفات الجهاز، وإعادة ضبط البيانات",
+            "en" to "Export, encrypted restore via device files, and data reset",
+            "fr" to "Exportation, restauration chiffrée via fichiers et réinitialisation",
+            "es" to "Exportación, restauración encriptada y restablecimiento"
+        ),
+        "settings_export_json_file" to mapOf("ar" to "تصدير ملف .json", "en" to "Export .json File", "fr" to "Exporter Fichier .json", "es" to "Exportar Archivo .json"),
+        "settings_restore_file" to mapOf("ar" to "استعادة ملف", "en" to "Restore File", "fr" to "Restaurer Fichier", "es" to "Restaurar Archivo"),
+        "settings_paste_json" to mapOf("ar" to "لصق JSON", "en" to "Paste JSON", "fr" to "Coller JSON", "es" to "Pegar JSON"),
+        "settings_delete_reset" to mapOf("ar" to "حذف / إعادة ضبط", "en" to "Delete / Reset", "fr" to "Supprimer / Réinitialiser", "es" to "Eliminar / Restablecer"),
+        "settings_sms_listener_title" to mapOf(
+            "ar" to "قارئ الرسائل البنكية (SMS Listener)",
+            "en" to "Bank SMS Listener",
+            "fr" to "Lecteur SMS Bancaires",
+            "es" to "Lector de SMS Bancarios"
+        ),
+        "settings_sms_listener_subtitle" to mapOf(
+            "ar" to "التقاط وعرض المصاريف البنكية تلقائياً فور ورود الرسالة",
+            "en" to "Auto-capture and display bank expenses as soon as SMS arrives",
+            "fr" to "Capture automatique et affichage des dépenses dès réception du SMS",
+            "es" to "Captura automática y visualización de gastos al recibir el SMS"
+        ),
+        "settings_json_code_label" to mapOf("ar" to "كود النسخة الاحتياطية (JSON)", "en" to "JSON Backup Code", "fr" to "Code de Sauvegarde JSON", "es" to "Código de Copia JSON"),
+        "settings_clear_dialog_title" to mapOf("ar" to "تأكيد حذف البيانات وإعادة الضبط", "en" to "Confirm Data Deletion & Reset", "fr" to "Confirmer la Suppression et Réinitialisation", "es" to "Confirmar Eliminación y Restablecimiento"),
+        "settings_clear_dialog_desc" to mapOf(
+            "ar" to "هل أنت متاكد من إتمام مسح المعاملات المحفوظة وحذف النسخ الاحتياطية المحلية؟\n\nهذا الإجراء سيقوم بحذف بيانات السجل من الجهاز ولا يمكن التراجع عنه.",
+            "en" to "Are you sure you want to clear saved transactions and delete local backups?\n\nThis action will erase log data from device and cannot be undone.",
+            "fr" to "Êtes-vous sûr de vouloir effacer les transactions et supprimer les sauvegardes ?\n\nCette action est irréversible.",
+            "es" to "¿Está seguro de que desea borrar las transacciones y eliminar las copias de seguridad?\n\nEsta acción no se puede deshacer."
+        ),
+        "settings_clear_toast" to mapOf(
+            "ar" to "تم مسح البيانات وحذف النسخ الاحتياطية بنجاح",
+            "en" to "Data and backups cleared successfully",
+            "fr" to "Données et sauvegardes supprimées avec succès",
+            "es" to "Datos y copias eliminados con éxito"
+        ),
+        "settings_clear_confirm_btn" to mapOf(
+            "ar" to "تأكيد الحذف النهائي",
+            "en" to "Confirm Permanent Deletion",
+            "fr" to "Confirmer la Suppression Définitive",
+            "es" to "Confirmar Eliminación Permanente"
+        ),
+
+        // Currency Display Labels
+        "curr_jod" to mapOf("ar" to "د.أ (الأردن)", "en" to "JOD (Jordan)", "fr" to "JOD (Jordanie)", "es" to "JOD (Jordania)"),
+        "curr_usd" to mapOf("ar" to "$ (USD)", "en" to "$ (USD)", "fr" to "$ (USD)", "es" to "$ (USD)"),
+        "curr_eur" to mapOf("ar" to "€ (EUR)", "en" to "€ (EUR)", "fr" to "€ (EUR)", "es" to "€ (EUR)"),
+        "curr_sar" to mapOf("ar" to "ر.س (السعودية)", "en" to "SAR (Saudi Arabia)", "fr" to "SAR (Arabie Saoudite)", "es" to "SAR (Arabia Saudita)"),
+        "curr_aed" to mapOf("ar" to "د.إ (الإمارات)", "en" to "AED (UAE)", "fr" to "AED (Émirats)", "es" to "AED (EAU)"),
+        "curr_kwd" to mapOf("ar" to "د.ك (الكويت)", "en" to "KWD (Kuwait)", "fr" to "KWD (Koweït)", "es" to "KWD (Kuwait)"),
+        "curr_egp" to mapOf("ar" to "ج.م (مصر)", "en" to "EGP (Egypt)", "fr" to "EGP (Égypte)", "es" to "EGP (Egipto)"),
+        "curr_qar" to mapOf("ar" to "ر.ق (قطر)", "en" to "QAR (Qatar)", "fr" to "QAR (Qatar)", "es" to "QAR (Catar)"),
+        "curr_bhd" to mapOf("ar" to "د.ب (البحرين)", "en" to "BHD (Bahrain)", "fr" to "BHD (Bahreïn)", "es" to "BHD (Bahréin)"),
+        "curr_omr" to mapOf("ar" to "ر.ع (عُمان)", "en" to "OMR (Oman)", "fr" to "OMR (Oman)", "es" to "OMR (Omán)"),
+
+        "curr_label_jod" to mapOf("ar" to "د.أ - دينار أردني", "en" to "JOD - Jordanian Dinar", "fr" to "JOD - Dinar jordanien", "es" to "JOD - Dinar jordano"),
+        "curr_label_usd" to mapOf("ar" to "$ - دولار أمريكي", "en" to "USD - US Dollar", "fr" to "USD - Dollar américain", "es" to "USD - Dólar estadounidense"),
+        "curr_label_eur" to mapOf("ar" to "€ - يورو أوروبي", "en" to "EUR - Euro", "fr" to "EUR - Euro", "es" to "EUR - Euro"),
+        "curr_label_sar" to mapOf("ar" to "ر.س - ريال سعودي", "en" to "SAR - Saudi Riyal", "fr" to "SAR - Riyal saoudien", "es" to "SAR - Riyal saudí"),
+        "curr_label_aed" to mapOf("ar" to "د.إ - درهم إماراتي", "en" to "AED - UAE Dirham", "fr" to "AED - Dirham EAU", "es" to "AED - Dírham EAU"),
+        "curr_label_kwd" to mapOf("ar" to "د.ك - دينار كويتي", "en" to "KWD - Kuwaiti Dinar", "fr" to "KWD - Dinar koweïtien", "es" to "KWD - Dinar kuwaití"),
+        "curr_label_egp" to mapOf("ar" to "ج.م - جنيه مصري", "en" to "EGP - Egyptian Pound", "fr" to "EGP - Livre égyptienne", "es" to "EGP - Libra egipcia"),
+        "curr_label_qar" to mapOf("ar" to "ر.ق - ريال قطري", "en" to "QAR - Qatari Riyal", "fr" to "QAR - Riyal qatari", "es" to "QAR - Riyal qatarí"),
+        "curr_label_bhd" to mapOf("ar" to "د.ب - دينار بحريني", "en" to "BHD - Bahraini Dinar", "fr" to "BHD - Dinar bahreïni", "es" to "BHD - Dinar bahreiní"),
+        "curr_label_omr" to mapOf("ar" to "ر.ع - ريال عماني", "en" to "OMR - Omani Rial", "fr" to "OMR - Rial omanais", "es" to "OMR - Rial omaní")
     )
 
     fun getString(key: String, lang: String): String {
         val keyMap = stringsMap[key] ?: return key
-        return keyMap[lang] ?: keyMap["ar"] ?: keyMap["en"] ?: key
+        return keyMap[lang] ?: keyMap["en"] ?: keyMap["ar"] ?: key
     }
 }

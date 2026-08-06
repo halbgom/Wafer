@@ -87,19 +87,19 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
 
 data class ThemeColorOption(
-    val nameAr: String,
+    val key: String,
     val hex: String
 )
 
 val themeColorOptions = listOf(
-    ThemeColorOption("زمردي", "#10B981"),
-    ThemeColorOption("أزرق", "#3B82F6"),
-    ThemeColorOption("بنفسجي", "#8B5CF6"),
-    ThemeColorOption("برتقالي", "#F97316"),
-    ThemeColorOption("ذهبي", "#F59E0B"),
-    ThemeColorOption("وردي", "#F43F5E"),
-    ThemeColorOption("فيروزي", "#14B8A6"),
-    ThemeColorOption("سماوي", "#06B6D4")
+    ThemeColorOption("theme_emerald", "#10B981"),
+    ThemeColorOption("theme_blue", "#3B82F6"),
+    ThemeColorOption("theme_purple", "#8B5CF6"),
+    ThemeColorOption("theme_orange", "#F97316"),
+    ThemeColorOption("theme_gold", "#F59E0B"),
+    ThemeColorOption("theme_pink", "#F43F5E"),
+    ThemeColorOption("theme_turquoise", "#14B8A6"),
+    ThemeColorOption("theme_cyan", "#06B6D4")
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -170,7 +170,7 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "جاري إنشاء وتجهيز التقرير...",
+                        text = getString("settings_exporting_report"),
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Medium
                     )
@@ -216,12 +216,12 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = "الجدولة الشهرية وتاريخ نزول الراتب",
+                                text = getString("settings_salary_cycle_title"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "تحديد الراتب ويوم النزول لحساب الدورة المالية الشهرية تلقائياً",
+                                text = getString("settings_salary_cycle_subtitle"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -234,7 +234,7 @@ fun SettingsScreen(
                     OutlinedTextField(
                         value = salaryInput,
                         onValueChange = { salaryInput = it },
-                        label = { Text("مبلغ الراتب الشهري الصافي ($currentCurrencyCode)") },
+                        label = { Text(getString("settings_net_salary_label").format(currentCurrencyCode)) },
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
@@ -245,14 +245,14 @@ fun SettingsScreen(
 
                     // Flexible Payday Selection (1 to 31)
                     Text(
-                        text = "اختيار يوم نزول الراتب بحرية (من 1 إلى 31):",
+                        text = getString("settings_payday_selection"),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    // Stepper Controls [-] [ يوم X في الشهر ] [+]
+                    // Stepper Controls [-] [ day X ] [+]
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -267,18 +267,18 @@ fun SettingsScreen(
                                 .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp))
                                 .size(40.dp)
                         ) {
-                            Icon(imageVector = Icons.Default.Remove, contentDescription = "تقليل اليوم")
+                            Icon(imageVector = Icons.Default.Remove, contentDescription = getString("settings_decrement_day"))
                         }
 
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                text = "يوم $selectedPayday في الشهر",
+                                text = getString("dashboard_payday_day_label").format(selectedPayday),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                text = "تاريخ نزول الراتب الشهري",
+                                text = getString("settings_payday_date_desc"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -290,7 +290,7 @@ fun SettingsScreen(
                                 .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp))
                                 .size(40.dp)
                         ) {
-                            Icon(imageVector = Icons.Default.Add, contentDescription = "زيادة اليوم")
+                            Icon(imageVector = Icons.Default.Add, contentDescription = getString("settings_increment_day"))
                         }
                     }
 
@@ -316,7 +316,7 @@ fun SettingsScreen(
                                 selectedPayday = parsed.coerceIn(1, 31)
                             }
                         },
-                        label = { Text("أو أدخل رقم اليوم مباشرة (1 - 31)") },
+                        label = { Text(getString("settings_payday_direct_input")) },
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
@@ -326,7 +326,7 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     // Active Cycle Range & Month Edge-Case Preview Banner
-                    val cyclePreview = SalaryCycleUtils.getSalaryCycle(payday = selectedPayday, offsetMonths = 0)
+                    val cyclePreview = SalaryCycleUtils.getSalaryCycle(payday = selectedPayday, offsetMonths = 0, lang = currentLanguage)
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.surface,
@@ -343,7 +343,7 @@ fun SettingsScreen(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "نطاق الدورة الحالية والمعالجة التلقائية:",
+                                    text = getString("settings_cycle_range_title"),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary
@@ -351,10 +351,10 @@ fun SettingsScreen(
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "${cyclePreview.labelAr}\n" + if (selectedPayday > 28) {
-                                    "💡 ملاحظة: في الأشهر ذات 28 أو 30 يوماً، تحسب الدورة تلقائياً حتى اليوم الأخير من الشهر عند تحديد يوم $selectedPayday."
+                                text = "${cyclePreview.getLabel(currentLanguage)}\n" + if (selectedPayday > 28) {
+                                    getString("settings_cycle_note_month_end").format(selectedPayday)
                                 } else {
-                                    "💡 يحسب نطاق الدورة المالية تلقائياً من يوم $selectedPayday إلى اليوم السابق لنزول الراتب القادم."
+                                    getString("settings_cycle_note_regular").format(selectedPayday)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -368,12 +368,12 @@ fun SettingsScreen(
                         onClick = {
                             val newSalary = salaryInput.toDoubleOrNull() ?: (salarySetting?.monthlySalary ?: 10000.0)
                             onUpdateSalary(newSalary, currentCurrencyCode, selectedPayday)
-                            Toast.makeText(context, "تم حفظ إعدادات الراتب والدورة الشهرية بنجاح", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, getString("settings_salary_saved_toast"), Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("حفظ وتطبيق الدورة المالية")
+                        Text(getString("settings_save_salary_cycle_btn"))
                     }
                 }
             }
@@ -399,7 +399,7 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = "مظهر وتصميم التطبيق (Theme Settings)",
+                                text = getString("settings_theme_title"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -409,7 +409,7 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     Text(
-                        text = "نمط الشاشة (Theme Mode):",
+                        text = getString("settings_theme_mode"),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -421,9 +421,9 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         listOf(
-                            Triple("SYSTEM", "تلقائي (النظام)", Icons.Default.BrightnessAuto),
-                            Triple("DARK", "داكن", Icons.Default.DarkMode),
-                            Triple("LIGHT", "فاتح", Icons.Default.LightMode)
+                            Triple("SYSTEM", getString("theme_mode_system"), Icons.Default.BrightnessAuto),
+                            Triple("DARK", getString("theme_mode_dark"), Icons.Default.DarkMode),
+                            Triple("LIGHT", getString("theme_mode_light"), Icons.Default.LightMode)
                         ).forEach { (mode, label, icon) ->
                             val isSelected = currentThemeMode == mode
                             Surface(
@@ -514,7 +514,7 @@ fun SettingsScreen(
                                 Spacer(modifier = Modifier.height(4.dp))
 
                                 Text(
-                                    text = option.nameAr,
+                                    text = getString(option.key),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                     fontSize = 11.sp,
@@ -665,11 +665,11 @@ fun SettingsScreen(
                                     if (activity != null) {
                                         biometricAuthManager.showBiometricPrompt(
                                             activity = activity,
-                                            title = "تفعيل القفل بالبصمة",
-                                            subtitle = "يرجى تأكيد بصمة الأصبع أو رمز الأمان لتفعيل الحماية",
+                                            title = getString("biometric_prompt_title"),
+                                            subtitle = getString("biometric_prompt_subtitle"),
                                             onSuccess = {
                                                 onToggleBiometric(true)
-                                                Toast.makeText(context, "تم تفعيل الحماية بالبصمة بنجاح", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, getString("biometric_enabled_toast"), Toast.LENGTH_SHORT).show()
                                             },
                                             onError = { err ->
                                                 Toast.makeText(context, err, Toast.LENGTH_LONG).show()
@@ -680,7 +680,7 @@ fun SettingsScreen(
                                     }
                                 } else {
                                     onToggleBiometric(false)
-                                    Toast.makeText(context, "تم إلغاء تفعيل القفل بالبصمة", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, getString("biometric_disabled_toast"), Toast.LENGTH_SHORT).show()
                                 }
                             }
                         )
@@ -796,16 +796,16 @@ fun SettingsScreen(
                             onExpandedChange = { expandedCurrencyMenu = !expandedCurrencyMenu }
                         ) {
                             val displayCurr = when (currentCurrencyCode) {
-                                "JOD" -> "د.أ (الأردن)"
-                                "USD" -> "$ (USD)"
-                                "EUR" -> "€ (EUR)"
-                                "SAR" -> "ر.س (السعودية)"
-                                "AED" -> "د.إ (الإمارات)"
-                                "KWD" -> "د.ك (الكويت)"
-                                "EGP" -> "ج.م (مصر)"
-                                "QAR" -> "ر.ق (قطر)"
-                                "BHD" -> "د.ب (البحرين)"
-                                "OMR" -> "ر.ع (عُمان)"
+                                "JOD" -> getString("curr_jod")
+                                "USD" -> getString("curr_usd")
+                                "EUR" -> getString("curr_eur")
+                                "SAR" -> getString("curr_sar")
+                                "AED" -> getString("curr_aed")
+                                "KWD" -> getString("curr_kwd")
+                                "EGP" -> getString("curr_egp")
+                                "QAR" -> getString("curr_qar")
+                                "BHD" -> getString("curr_bhd")
+                                "OMR" -> getString("curr_omr")
                                 else -> currentCurrencyCode
                             }
                             OutlinedTextField(
@@ -823,16 +823,16 @@ fun SettingsScreen(
                                 onDismissRequest = { expandedCurrencyMenu = false }
                             ) {
                                 listOf(
-                                    "JOD" to "د.أ - دينار أردني",
-                                    "USD" to "$ - دولار أمريكي",
-                                    "EUR" to "€ - يورو أوروبي",
-                                    "SAR" to "ر.س - ريال سعودي",
-                                    "AED" to "د.إ - درهم إماراتي",
-                                    "KWD" to "د.ك - دينار كويتي",
-                                    "EGP" to "ج.م - جنيه مصري",
-                                    "QAR" to "ر.ق - ريال قطري",
-                                    "BHD" to "د.ب - دينار بحريني",
-                                    "OMR" to "ر.ع - ريال عماني"
+                                    "JOD" to getString("curr_label_jod"),
+                                    "USD" to getString("curr_label_usd"),
+                                    "EUR" to getString("curr_label_eur"),
+                                    "SAR" to getString("curr_label_sar"),
+                                    "AED" to getString("curr_label_aed"),
+                                    "KWD" to getString("curr_label_kwd"),
+                                    "EGP" to getString("curr_label_egp"),
+                                    "QAR" to getString("curr_label_qar"),
+                                    "BHD" to getString("curr_label_bhd"),
+                                    "OMR" to getString("curr_label_omr")
                                 ).forEach { (code, label) ->
                                     DropdownMenuItem(
                                         text = { Text(label) },
@@ -869,12 +869,12 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
                             Text(
-                                text = "إدارة النسخ الاحتياطية الحقيقية (Backup System)",
+                                text = getString("settings_backup_title"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "تصدير، استعادة مشفرة عبر ملفات الجهاز، وحذف بيانات النسخ",
+                                text = getString("settings_backup_subtitle"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -897,7 +897,7 @@ fun SettingsScreen(
                         ) {
                             Icon(imageVector = Icons.Default.CloudUpload, contentDescription = null)
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("تصدير ملف .json")
+                            Text(getString("settings_export_json_file"))
                         }
 
                         OutlinedButton(
@@ -907,7 +907,7 @@ fun SettingsScreen(
                         ) {
                             Icon(imageVector = Icons.Default.FolderOpen, contentDescription = null)
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("استعادة ملف")
+                            Text(getString("settings_restore_file"))
                         }
                     }
 
@@ -924,7 +924,7 @@ fun SettingsScreen(
                         ) {
                             Icon(imageVector = Icons.Default.CloudDownload, contentDescription = null)
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("لصق JSON")
+                            Text(getString("settings_paste_json"))
                         }
 
                         OutlinedButton(
@@ -937,7 +937,7 @@ fun SettingsScreen(
                         ) {
                             Icon(imageVector = Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("حذف / إعادة ضبط")
+                            Text(getString("settings_delete_reset"))
                         }
                     }
                 }
@@ -968,13 +968,13 @@ fun SettingsScreen(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "قارئ الرسائل البنكية (SMS Listener)",
+                            text = getString("settings_sms_listener_title"),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF059669)
                         )
                         Text(
-                            text = "التقاط وعرض المصاريف البنكية تلقائياً فور ورود الرسالة",
+                            text = getString("settings_sms_listener_subtitle"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -989,7 +989,7 @@ fun SettingsScreen(
                             containerColor = Color(0xFF10B981)
                         )
                     ) {
-                        Text("قراءة SMS")
+                        Text(getString("dashboard_scan_sms"))
                     }
                 }
             }
@@ -1058,7 +1058,7 @@ fun SettingsScreen(
                     OutlinedTextField(
                         value = importJsonText,
                         onValueChange = { importJsonText = it },
-                        label = { Text("JSON Backup Code") },
+                        label = { Text(getString("settings_json_code_label")) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(140.dp)
@@ -1071,7 +1071,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.End
                     ) {
                         TextButton(onClick = { showImportDialog = false }) {
-                            Text("إلغاء")
+                            Text(getString("dialog_cancel"))
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         Button(
@@ -1082,7 +1082,7 @@ fun SettingsScreen(
                                 }
                             }
                         ) {
-                            Text("استعادة")
+                            Text(getString("settings_import_backup"))
                         }
                     }
                 }
@@ -1096,14 +1096,14 @@ fun SettingsScreen(
             onDismissRequest = { showClearConfirmDialog = false },
             title = {
                 Text(
-                    text = "تأكيد حذف البيانات وإعادة الضبط",
+                    text = getString("settings_clear_dialog_title"),
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.error
                 )
             },
             text = {
                 Text(
-                    text = "هل أنت متاكد من إتمام مسح المعاملات المحفوظة وحذف النسخ الاحتياطية المحلية؟\n\nهذا الإجراء سيقوم بحذف بيانات السجل من الجهاز ولا يمكن التراجع عنه.",
+                    text = getString("settings_clear_dialog_desc"),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
@@ -1113,18 +1113,18 @@ fun SettingsScreen(
                         onClearData()
                         onDeleteLocalBackups()
                         showClearConfirmDialog = false
-                        Toast.makeText(context, "تم مسح البيانات وحذف النسخ الاحتياطية بنجاح", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, getString("settings_clear_toast"), Toast.LENGTH_SHORT).show()
                     },
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error
                     )
                 ) {
-                    Text("تأكيد الحذف النهائي")
+                    Text(getString("settings_clear_confirm_btn"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showClearConfirmDialog = false }) {
-                    Text("إلغاء")
+                    Text(getString("dialog_cancel"))
                 }
             },
             shape = RoundedCornerShape(20.dp)

@@ -41,10 +41,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+import com.example.utils.LocalizationUtils
+
 @Composable
 fun GoogleLoginGateScreen(
+    currentLanguage: String = "ar",
     onGoogleSignInClick: () -> Unit
 ) {
+    fun getString(key: String): String = LocalizationUtils.getString(key, currentLanguage)
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
@@ -96,14 +101,14 @@ fun GoogleLoginGateScreen(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 Text(
-                    text = "مرحباً بك في وَفِّر",
+                    text = getString("google_gate_welcome"),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground
                 )
 
                 Text(
-                    text = "إدارة المصروفات، الميزانية الذكية والتوفير",
+                    text = getString("google_gate_tagline"),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -125,7 +130,7 @@ fun GoogleLoginGateScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Text(
-                            text = "تسجيل الدخول إجباري لبدء الاستخدام:",
+                            text = getString("google_gate_mandatory_note"),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
@@ -133,20 +138,20 @@ fun GoogleLoginGateScreen(
 
                         LoginFeatureItem(
                             icon = Icons.Default.Security,
-                            title = "حماية أمان بياناتك",
-                            description = "ربط سجلاتك بملف شخصي مشفّر وآمن"
+                            title = getString("google_gate_f1_title"),
+                            description = getString("google_gate_f1_desc")
                         )
 
                         LoginFeatureItem(
                             icon = Icons.Default.CloudSync,
-                            title = "مزامنة سحابية تلقائية",
-                            description = "استرجاع مصروفاتك وميزانياتك في أي وقت"
+                            title = getString("google_gate_f2_title"),
+                            description = getString("google_gate_f2_desc")
                         )
 
                         LoginFeatureItem(
                             icon = Icons.Default.Lock,
-                            title = "دخول آمن وسريع بضغطة زر",
-                            description = "عبر حساب Google الرسمي دون الحاجة لكلمة مرور"
+                            title = getString("google_gate_f3_title"),
+                            description = getString("google_gate_f3_desc")
                         )
                     }
                 }
@@ -171,12 +176,12 @@ fun GoogleLoginGateScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Login,
-                            contentDescription = "تسجيل الدخول",
+                            contentDescription = getString("onboarding_google_signin"),
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            text = "تسجيل الدخول باستخدام Google",
+                            text = getString("onboarding_google_signin"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -186,7 +191,7 @@ fun GoogleLoginGateScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "ملاحظة: يجب تسجيل الدخول بحساب Google مفعّل للوصول إلى التطبيق.",
+                    text = getString("google_gate_mandatory_note"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                     textAlign = TextAlign.Center

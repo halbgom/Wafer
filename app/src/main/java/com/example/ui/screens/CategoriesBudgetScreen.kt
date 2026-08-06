@@ -127,7 +127,7 @@ fun CategoriesBudgetScreen(
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
-                            text = "إجمالي سقف الميزانيات المخصصة",
+                            text = getString("categories_total_allocated"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -138,12 +138,12 @@ fun CategoriesBudgetScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = if (totalAllocatedBudget > 0) "مجموع الحدود: ${String.format("%.1f", totalAllocatedBudget)} $currencySymbol" else "مجموع الحدود: غير محدد (ميزانية حرة)",
+                                text = if (totalAllocatedBudget > 0) "${getString("categories_limit")}: ${String.format("%.1f", totalAllocatedBudget)} $currencySymbol" else "${getString("categories_limit")}: ${getString("categories_unrestricted")}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
-                                text = "المنفق: ${String.format("%.1f", totalSpentAcrossCategories)} $currencySymbol",
+                                text = "${getString("categories_spent")}: ${String.format("%.1f", totalSpentAcrossCategories)} $currencySymbol",
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -155,7 +155,7 @@ fun CategoriesBudgetScreen(
 
             item {
                 Text(
-                    text = "تخصيص الفئات والرموز التعبيرية (Emojis)",
+                    text = getString("categories_customize_emojis"),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -239,7 +239,7 @@ fun CategoriesBudgetScreen(
                                             color = MaterialTheme.colorScheme.secondaryContainer
                                         ) {
                                             Text(
-                                                text = "مخصصة",
+                                                text = getString("categories_custom_badge"),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -248,7 +248,7 @@ fun CategoriesBudgetScreen(
                                     }
                                 }
                                 Text(
-                                    text = if (isUnlimited) "السقف المالي: غير محدد (مفتوح)" else "الحد الأقصى: ${String.format("%.1f", limit)} $currencySymbol",
+                                    text = if (isUnlimited) "${getString("categories_limit")}: ${getString("categories_unrestricted")}" else "${getString("categories_limit")}: ${String.format("%.1f", limit)} $currencySymbol",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (isUnlimited) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -281,14 +281,14 @@ fun CategoriesBudgetScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "المنفق حتى الآن: ${String.format("%.1f", spent)} $currencySymbol",
+                                text = "${getString("categories_spent")}: ${String.format("%.1f", spent)} $currencySymbol",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = if (isBreached) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
                             )
                             if (isUnlimited) {
                                 Text(
-                                    text = "غير محدد (مفتوح)",
+                                    text = getString("categories_unrestricted"),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary
@@ -544,7 +544,7 @@ fun EditCategoryBudgetDialog(
                         limitText = ""
                         onConfirm(0.0)
                     }) {
-                        Text("إلغاء السقف (مفتوح)", color = MaterialTheme.colorScheme.error)
+                        Text(getString("categories_remove_limit"), color = MaterialTheme.colorScheme.error)
                     }
 
                     Row {
