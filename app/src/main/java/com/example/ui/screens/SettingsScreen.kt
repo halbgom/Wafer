@@ -1267,7 +1267,7 @@ fun SettingsScreen(
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
-                            text = getString("app_name") + " v1.0.0",
+                            text = "Wafer - وَفِّر v1.1.0",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold
                         )
