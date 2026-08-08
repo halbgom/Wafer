@@ -458,7 +458,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun syncDataToFirestore() {
         viewModelScope.launch(Dispatchers.IO) {
-            val currentUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+            val currentUser = try {
+                com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+            } catch (_: Exception) {
+                null
+            }
             if (currentUser != null) {
                 com.example.data.remote.FirestoreSyncManager.syncAllLocalToCloud(
                     userId = currentUser.uid,
@@ -592,7 +596,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 repository.updateSettings(current.copy(userEmail = email ?: ""))
             }
             if (!email.isNullOrBlank()) {
-                val currentUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+                val currentUser = try {
+                    com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+                } catch (_: Exception) {
+                    null
+                }
                 if (currentUser != null) {
                     com.example.data.remote.FirestoreSyncManager.downloadCloudToLocal(currentUser.uid, repository)
                 }

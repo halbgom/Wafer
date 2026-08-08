@@ -148,7 +148,15 @@ fun WaferMainApp(
     val isBiometricOn = settingsState?.isBiometricEnabled ?: false
     val isDark = settingsState?.isDarkMode ?: true
 
-    val firebaseUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+    val firebaseUser = try {
+        if (com.google.firebase.FirebaseApp.getApps(context).isNotEmpty()) {
+            com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+        } else {
+            null
+        }
+    } catch (_: Exception) {
+        null
+    }
     val isUserLoggedIn = !userEmail.isNullOrBlank() || firebaseUser != null
 
     // 1. Mandatory Google Sign In Gate

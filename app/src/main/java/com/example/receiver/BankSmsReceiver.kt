@@ -50,7 +50,11 @@ class BankSmsReceiver : BroadcastReceiver() {
                     val insertedId = db.waferDao().insertTransaction(entity)
 
                     // Sync with Firestore if logged in
-                    val currentUser = FirebaseAuth.getInstance().currentUser
+                    val currentUser = try {
+                        FirebaseAuth.getInstance().currentUser
+                    } catch (_: Exception) {
+                        null
+                    }
                     if (currentUser != null) {
                         FirestoreSyncManager.uploadTransaction(currentUser.uid, entity.copy(id = insertedId))
                     }

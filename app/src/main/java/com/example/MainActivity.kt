@@ -46,77 +46,99 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        try {
+            enableEdgeToEdge()
+        } catch (_: Exception) {
+            // Edge to edge fallback
+        }
 
-        googleAuthManager = GoogleAuthManager(this)
+        try {
+            googleAuthManager = GoogleAuthManager(this)
+        } catch (_: Exception) {
+            // Handle offline/no-auth manager initialization gracefully
+        }
 
-        setContent {
-            val settingsState by mainViewModel.settingsState.collectAsState()
-            val isDarkSystem = isSystemInDarkTheme()
-            val themeMode = settingsState?.themeMode ?: if (settingsState?.isSystemTheme == false) (if (settingsState?.isDarkMode == true) "DARK" else "LIGHT") else "SYSTEM"
-            val useDarkMode = when (themeMode) {
-                "DARK" -> true
-                "LIGHT" -> false
-                else -> isDarkSystem
-            }
-            val themeAccentHex = settingsState?.accentColorHex ?: "#10B981"
+        try {
+            setContent {
+                val settingsState by mainViewModel.settingsState.collectAsState()
+                val isDarkSystem = isSystemInDarkTheme()
+                val themeMode = settingsState?.themeMode ?: if (settingsState?.isSystemTheme == false) (if (settingsState?.isDarkMode == true) "DARK" else "LIGHT") else "SYSTEM"
+                val useDarkMode = when (themeMode) {
+                    "DARK" -> true
+                    "LIGHT" -> false
+                    else -> isDarkSystem
+                }
+                val themeAccentHex = settingsState?.accentColorHex ?: "#10B981"
 
-            val firebaseUserEmail = googleAuthManager.getCurrentUserEmail()
-            val savedEmail = settingsState?.userEmail?.takeIf { it.isNotBlank() }
-            var loggedInUserEmail by remember(firebaseUserEmail, savedEmail) {
-                mutableStateOf(firebaseUserEmail ?: savedEmail)
-            }
+                val firebaseUserEmail = try {
+                    if (::googleAuthManager.isInitialized) googleAuthManager.getCurrentUserEmail() else null
+                } catch (_: Exception) {
+                    null
+                }
+                val savedEmail = settingsState?.userEmail?.takeIf { it.isNotBlank() }
+                var loggedInUserEmail by remember(firebaseUserEmail, savedEmail) {
+                    mutableStateOf(firebaseUserEmail ?: savedEmail)
+                }
 
-            WaferTheme(
-                darkTheme = useDarkMode,
-                accentColorHex = themeAccentHex
-            ) {
-                WaferMainApp(
-                    viewModel = mainViewModel,
-                    userEmail = loggedInUserEmail,
-                    onGoogleSignInClick = {
-                        if (loggedInUserEmail != null) {
-                            googleAuthManager.signOut()
-                            mainViewModel.updateUserEmail(null)
-                            loggedInUserEmail = null
-                            Toast.makeText(this, "تم تسجيل الخروج بنجاح", Toast.LENGTH_SHORT).show()
-                        } else {
-                            onSignInResult = { result ->
-                                result.onSuccess { email ->
-                                    loggedInUserEmail = email
-                                    mainViewModel.updateUserEmail(email)
-                                    mainViewModel.syncDataToFirestore()
-                                    Toast.makeText(
-                                        this@MainActivity,
-                                        "تم تسجيل الدخول بنجاح: $email",
-                                        Toast.LENGTH_LONG
-                                    ).show()
-                                }.onFailure { error ->
-                                    val errorMsg = error.localizedMessage ?: "فشل تسجيل الدخول بـ Google"
-                                    Toast.makeText(
-                                        this@MainActivity,
-                                        errorMsg,
-                                        Toast.LENGTH_LONG
-                                    ).show()
-                                }
+                WaferTheme(
+                    darkTheme = useDarkMode,
+                    accentColorHex = themeAccentHex
+                ) {
+                    WaferMainApp(
+                        viewModel = mainViewModel,
+                        userEmail = loggedInUserEmail,
+                        onGoogleSignInClick = {
+                            if (!::googleAuthManager.isInitialized) {
+                                Toast.makeText(this@MainActivity, "خدمة جوجل غير متوفرة", Toast.LENGTH_SHORT).show()
+                                return@WaferMainApp
                             }
-
-                            lifecycleScope.launch {
+                            if (loggedInUserEmail != null) {
                                 try {
-                                    val signInIntent = googleAuthManager.getSignInIntent()
-                                    googleSignInLauncher.launch(signInIntent)
-                                } catch (e: Exception) {
-                                    Toast.makeText(
-                                        this@MainActivity,
-                                        e.localizedMessage ?: "حدث خطأ أثناء فتح قائمة الحسابات",
-                                        Toast.LENGTH_LONG
-                                    ).show()
+                                    googleAuthManager.signOut()
+                                } catch (_: Exception) {}
+                                mainViewModel.updateUserEmail(null)
+                                loggedInUserEmail = null
+                                Toast.makeText(this, "تم تسجيل الخروج بنجاح", Toast.LENGTH_SHORT).show()
+                            } else {
+                                onSignInResult = { result ->
+                                    result.onSuccess { email ->
+                                        loggedInUserEmail = email
+                                        mainViewModel.updateUserEmail(email)
+                                        mainViewModel.syncDataToFirestore()
+                                        Toast.makeText(
+                                            this@MainActivity,
+                                            "تم تسجيل الدخول بنجاح: $email",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    }.onFailure { error ->
+                                        val errorMsg = error.localizedMessage ?: "فشل تسجيل الدخول بـ Google"
+                                        Toast.makeText(
+                                            this@MainActivity,
+                                            errorMsg,
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    }
+                                }
+
+                                lifecycleScope.launch {
+                                    try {
+                                        val signInIntent = googleAuthManager.getSignInIntent()
+                                        googleSignInLauncher.launch(signInIntent)
+                                    } catch (e: Exception) {
+                                        Toast.makeText(
+                                            this@MainActivity,
+                                            e.localizedMessage ?: "حدث خطأ أثناء فتح قائمة الحسابات",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    }
                                 }
                             }
                         }
-                    }
-                )
+                    )
+                }
             }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 }

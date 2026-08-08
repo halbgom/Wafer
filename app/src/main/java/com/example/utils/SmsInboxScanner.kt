@@ -30,7 +30,11 @@ object SmsInboxScanner {
             val minAllowedDate = appInstallTime - 86400000L // 1 day before app install date
 
             val recentTx = db.waferDao().getRecentTransactionsList()
-            val currentUser = FirebaseAuth.getInstance().currentUser
+            val currentUser = try {
+                FirebaseAuth.getInstance().currentUser
+            } catch (_: Exception) {
+                null
+            }
 
             cursor?.use { c ->
                 val addressIdx = c.getColumnIndex("address")

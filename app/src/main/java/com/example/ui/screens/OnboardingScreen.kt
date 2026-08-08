@@ -62,7 +62,7 @@ fun OnboardingScreen(
     currentLanguage: String = "ar",
     onCompleteOnboarding: () -> Unit,
     onGoogleSignInClick: () -> Unit,
-    isUserLoggedIn: Boolean = FirebaseAuth.getInstance().currentUser != null
+    isUserLoggedIn: Boolean = try { FirebaseAuth.getInstance().currentUser != null } catch (_: Exception) { false }
 ) {
     fun getString(key: String): String = LocalizationUtils.getString(key, currentLanguage)
 
