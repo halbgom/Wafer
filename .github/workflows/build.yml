@@ -24,7 +24,7 @@ jobs:
           cache-disabled: false
 
       - name: Build Debug APK (Fast Parallel Build)
-        run: ./gradlew assembleDebug --build-cache --parallel --no-daemon
+        run: gradle assembleDebug --build-cache --parallel
 
       - name: Sign APK with Default Debug Key
         run: |
