@@ -46,7 +46,8 @@ import com.example.utils.LocalizationUtils
 @Composable
 fun GoogleLoginGateScreen(
     currentLanguage: String = "ar",
-    onGoogleSignInClick: () -> Unit
+    onGoogleSignInClick: () -> Unit,
+    onContinueAsGuest: () -> Unit = {}
 ) {
     fun getString(key: String): String = LocalizationUtils.getString(key, currentLanguage)
 
@@ -186,6 +187,28 @@ fun GoogleLoginGateScreen(
                             fontWeight = FontWeight.Bold
                         )
                     }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Continue as Guest Option Button
+                androidx.compose.material3.OutlinedButton(
+                    onClick = onContinueAsGuest,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.5.dp,
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                    )
+                ) {
+                    Text(
+                        text = getString("guest_mode_continue"),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))

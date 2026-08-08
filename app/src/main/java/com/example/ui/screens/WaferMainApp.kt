@@ -151,6 +151,13 @@ fun WaferMainApp(
     val isBiometricOn = settingsState?.isBiometricEnabled ?: false
     val isDark = settingsState?.isDarkMode ?: true
 
+    val isGuestMode = settingsState?.isGuestMode ?: false
+    val isDailyNotificationEnabled = settingsState?.isDailyNotificationEnabled ?: false
+    val notificationTimeHour = settingsState?.notificationTimeHour ?: 21
+    val notificationTimeMinute = settingsState?.notificationTimeMinute ?: 0
+
+    var showGuestExitDialog by remember { mutableStateOf(false) }
+
     val firebaseUser = try {
         if (com.google.firebase.FirebaseApp.getApps(context).isNotEmpty()) {
             com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
@@ -160,13 +167,66 @@ fun WaferMainApp(
     } catch (_: Exception) {
         null
     }
-    val isUserLoggedIn = !userEmail.isNullOrBlank() || firebaseUser != null
+    val isUserLoggedIn = (!userEmail.isNullOrBlank() || firebaseUser != null) || isGuestMode
+
+    // Handle Back Press in Guest Mode to warn user before exit
+    if (isGuestMode) {
+        androidx.activity.compose.BackHandler {
+            showGuestExitDialog = true
+        }
+    }
+
+    if (showGuestExitDialog) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showGuestExitDialog = false },
+            title = {
+                Text(
+                    text = LocalizationUtils.getString("guest_exit_dialog_title", currentLang),
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = LocalizationUtils.getString("guest_exit_dialog_desc", currentLang)
+                )
+            },
+            confirmButton = {
+                androidx.compose.material3.Button(
+                    onClick = {
+                        showGuestExitDialog = false
+                        onGoogleSignInClick()
+                    }
+                ) {
+                    Text(LocalizationUtils.getString("guest_exit_signin_btn", currentLang))
+                }
+            },
+            dismissButton = {
+                Row {
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = {
+                            showGuestExitDialog = false
+                            (context as? android.app.Activity)?.finish()
+                        }
+                    ) {
+                        Text(LocalizationUtils.getString("guest_exit_exit_btn", currentLang))
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    androidx.compose.material3.TextButton(
+                        onClick = { showGuestExitDialog = false }
+                    ) {
+                        Text(LocalizationUtils.getString("guest_exit_cancel_btn", currentLang))
+                    }
+                }
+            }
+        )
+    }
 
     // 1. Mandatory Google Sign In Gate
     if (!isUserLoggedIn) {
         GoogleLoginGateScreen(
             currentLanguage = currentLang,
-            onGoogleSignInClick = onGoogleSignInClick
+            onGoogleSignInClick = onGoogleSignInClick,
+            onContinueAsGuest = { viewModel.enableGuestMode() }
         )
         return
     }
@@ -419,6 +479,10 @@ fun WaferMainApp(
                         salarySetting = salaryState,
                         isProUser = isProUser,
                         appliedPromoCode = settingsState?.appliedPromoCode ?: "",
+                        isGuestMode = isGuestMode,
+                        isDailyNotificationEnabled = isDailyNotificationEnabled,
+                        notificationTimeHour = notificationTimeHour,
+                        notificationTimeMinute = notificationTimeMinute,
                         onToggleBiometric = { viewModel.toggleBiometric(it) },
                         onChangeLanguage = { viewModel.updateLanguage(it) },
                         onChangeThemeColor = { viewModel.updateThemeColorHex(it) },
@@ -467,6 +531,15 @@ fun WaferMainApp(
                         onOpenPaywall = {
                             paywallFeatureTitle = null
                             showPaywallDialog = true
+                        },
+                        onToggleDailyNotification = { enabled ->
+                            viewModel.toggleDailyNotification(enabled, context)
+                        },
+                        onUpdateNotificationTime = { hour, minute ->
+                            viewModel.updateNotificationTime(hour, minute, context)
+                        },
+                        onSyncCloudData = {
+                            viewModel.syncDataToFirestore()
                         },
                         isExporting = isExportingReport
                     )

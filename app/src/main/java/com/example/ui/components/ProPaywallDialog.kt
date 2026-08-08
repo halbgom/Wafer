@@ -225,9 +225,11 @@ fun ProPaywallDialog(
                 // Main Buy Now Button
                 Button(
                     onClick = {
-                        onPurchasePro()
-                        Toast.makeText(context, getString("pro_purchase_success_toast"), Toast.LENGTH_LONG).show()
-                        onDismiss()
+                        Toast.makeText(
+                            context,
+                            getString("pro_google_play_unavailable"),
+                            Toast.LENGTH_LONG
+                        ).show()
                     },
                     modifier = Modifier
                         .fillMaxWidth()

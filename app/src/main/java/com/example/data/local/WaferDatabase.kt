@@ -21,7 +21,7 @@ import com.example.data.local.entities.TransactionEntity
         SavingsGoalEntity::class,
         AppSettingsEntity::class
     ],
-    version = 7,
+    version = 8,
     exportSchema = false
 )
 abstract class WaferDatabase : RoomDatabase() {

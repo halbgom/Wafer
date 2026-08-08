@@ -17,6 +17,7 @@ import com.example.data.backup.BackupManager
 import com.example.data.repository.WaferRepository
 import com.example.utils.ExportUtils
 import com.example.utils.FoodEmojiUtils
+import com.example.utils.NotificationUtils
 import com.example.utils.SalaryCycle
 import com.example.utils.SalaryCycleUtils
 import kotlinx.coroutines.Dispatchers
@@ -93,6 +94,53 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = false
     )
+
+    fun enableGuestMode() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val current = settingsState.value ?: AppSettingsEntity()
+            repository.updateSettings(
+                current.copy(
+                    isGuestMode = true,
+                    userEmail = ""
+                )
+            )
+            _userMessage.value = "تم الدخول بوضع الضيف (بياناتك محفوظة محلياً) 📱"
+        }
+    }
+
+    fun toggleDailyNotification(enabled: Boolean, context: Context) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val current = settingsState.value ?: AppSettingsEntity()
+            val updated = current.copy(isDailyNotificationEnabled = enabled)
+            repository.updateSettings(updated)
+            if (enabled) {
+                NotificationUtils.scheduleDailyReminder(
+                    context,
+                    updated.notificationTimeHour,
+                    updated.notificationTimeMinute
+                )
+                _userMessage.value = "تم تفعيل التنبيهات اليومية"
+            } else {
+                NotificationUtils.cancelDailyReminder(context)
+                _userMessage.value = "تم إيقاف التنبيهات اليومية"
+            }
+        }
+    }
+
+    fun updateNotificationTime(hour: Int, minute: Int, context: Context) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val current = settingsState.value ?: AppSettingsEntity()
+            val updated = current.copy(
+                notificationTimeHour = hour,
+                notificationTimeMinute = minute
+            )
+            repository.updateSettings(updated)
+            if (updated.isDailyNotificationEnabled) {
+                NotificationUtils.scheduleDailyReminder(context, hour, minute)
+            }
+            _userMessage.value = "تم تحديث وقت التنبيه اليومي"
+        }
+    }
 
     fun activateProVersion(promoCode: String = "IN_APP_PURCHASE") {
         viewModelScope.launch(Dispatchers.IO) {

@@ -25,5 +25,9 @@ data class AppSettingsEntity(
     val currencyCode: String = "JOD",
     val appInstallTimestamp: Long = System.currentTimeMillis(),
     val isProUser: Boolean = false,
-    val appliedPromoCode: String = ""
+    val appliedPromoCode: String = "",
+    val isGuestMode: Boolean = false,
+    val isDailyNotificationEnabled: Boolean = false,
+    val notificationTimeHour: Int = 21,
+    val notificationTimeMinute: Int = 0
 )
