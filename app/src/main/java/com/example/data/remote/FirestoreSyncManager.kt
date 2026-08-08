@@ -11,12 +11,17 @@ import kotlinx.coroutines.withContext
 
 object FirestoreSyncManager {
 
-    private val firestore: FirebaseFirestore
-        get() = FirebaseFirestore.getInstance()
+    private val firestore: FirebaseFirestore?
+        get() = try {
+            FirebaseFirestore.getInstance()
+        } catch (_: Exception) {
+            null
+        }
 
     suspend fun uploadTransaction(userId: String, transaction: TransactionEntity) = withContext(Dispatchers.IO) {
+        val fs = firestore ?: return@withContext
         try {
-            firestore.collection("users")
+            fs.collection("users")
                 .document(userId)
                 .collection("transactions")
                 .document(transaction.id.toString())
@@ -28,8 +33,9 @@ object FirestoreSyncManager {
     }
 
     suspend fun uploadSalary(userId: String, salary: SalaryEntity) = withContext(Dispatchers.IO) {
+        val fs = firestore ?: return@withContext
         try {
-            firestore.collection("users")
+            fs.collection("users")
                 .document(userId)
                 .collection("settings")
                 .document("salary")
@@ -41,8 +47,9 @@ object FirestoreSyncManager {
     }
 
     suspend fun uploadCategory(userId: String, category: CategoryEntity) = withContext(Dispatchers.IO) {
+        val fs = firestore ?: return@withContext
         try {
-            firestore.collection("users")
+            fs.collection("users")
                 .document(userId)
                 .collection("categories")
                 .document(category.id.toString())
@@ -54,8 +61,9 @@ object FirestoreSyncManager {
     }
 
     suspend fun uploadSavingsGoal(userId: String, goal: SavingsGoalEntity) = withContext(Dispatchers.IO) {
+        val fs = firestore ?: return@withContext
         try {
-            firestore.collection("users")
+            fs.collection("users")
                 .document(userId)
                 .collection("goals")
                 .document(goal.id.toString())
@@ -83,8 +91,9 @@ object FirestoreSyncManager {
         userId: String,
         repository: com.example.data.repository.WaferRepository
     ) = withContext(Dispatchers.IO) {
+        val fs = firestore ?: return@withContext
         try {
-            val userRef = firestore.collection("users").document(userId)
+            val userRef = fs.collection("users").document(userId)
 
             // 1. Download Salary
             val salaryDoc = userRef.collection("settings").document("salary").get().await()

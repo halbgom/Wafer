@@ -31,7 +31,6 @@ android {
       keyAlias = "upload"
       keyPassword = System.getenv("KEY_PASSWORD")
     }
-  }
     create("debugConfig") {
       storeFile = file("${rootDir}/debug.keystore")
       storePassword = "android"
@@ -48,8 +47,7 @@ android {
       signingConfig = signingConfigs.getByName("release")
     }
     debug {
-      isMinifyEnabled = false
-      // استخدام المفتاح الافتراضي دون البحث عن debug.keystore
+      signingConfig = signingConfigs.getByName("debug")
     }
   }
   compileOptions {
