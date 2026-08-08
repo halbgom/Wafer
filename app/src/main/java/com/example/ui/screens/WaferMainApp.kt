@@ -84,6 +84,7 @@ fun WaferMainApp(
     val transactionsState by viewModel.transactionsState.collectAsState()
     val filteredTransactions by viewModel.filteredTransactions.collectAsState()
     val goalsState by viewModel.goalsState.collectAsState()
+    val debtsState by viewModel.debtsState.collectAsState()
     val settingsState by viewModel.settingsState.collectAsState()
     val budgetAlerts by viewModel.budgetAlerts.collectAsState()
     val filterState by viewModel.filterState.collectAsState()
@@ -423,7 +424,12 @@ fun WaferMainApp(
                         onNavigateToGoals = {
                             analyticsSubTab = 2
                             selectedTab = NavigationTab.ANALYTICS
-                        }
+                        },
+                        onNavigateToDebts = {
+                            analyticsSubTab = 4
+                            selectedTab = NavigationTab.ANALYTICS
+                        },
+                        debts = debtsState
                     )
 
                     NavigationTab.ANALYTICS -> AnalyticsScreen(
@@ -432,6 +438,7 @@ fun WaferMainApp(
                         transactions = transactionsState,
                         filteredTransactions = filteredTransactions,
                         goals = goalsState,
+                        debts = debtsState,
                         filterState = filterState,
                         currencySymbol = currSymbol,
                         currentLanguage = currentLang,
@@ -466,6 +473,15 @@ fun WaferMainApp(
                         },
                         onDeleteGoal = { goal ->
                             viewModel.deleteSavingsGoal(goal)
+                        },
+                        onAddDebt = { title, total, remaining, installment, dueDay, notes ->
+                            viewModel.addDebt(title, total, remaining, installment, dueDay, notes)
+                        },
+                        onPayDebtInstallment = { debt, amount ->
+                            viewModel.payDebtInstallment(debt, amount)
+                        },
+                        onDeleteDebt = { debt ->
+                            viewModel.deleteDebt(debt)
                         }
                     )
 

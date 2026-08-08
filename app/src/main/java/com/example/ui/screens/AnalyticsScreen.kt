@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Category
@@ -34,6 +35,7 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.local.entities.CategoryEntity
+import com.example.data.local.entities.DebtEntity
 import com.example.data.local.entities.PaymentMethod
 import com.example.data.local.entities.SalaryEntity
 import com.example.data.local.entities.SavingsGoalEntity
@@ -65,6 +68,7 @@ fun AnalyticsScreen(
     transactions: List<TransactionEntity>,
     filteredTransactions: List<TransactionEntity> = transactions,
     goals: List<SavingsGoalEntity> = emptyList(),
+    debts: List<DebtEntity> = emptyList(),
     filterState: TransactionFilter = TransactionFilter(),
     currencySymbol: String,
     currentLanguage: String = "ar",
@@ -84,7 +88,10 @@ fun AnalyticsScreen(
     onDeleteCategory: (CategoryEntity) -> Unit = {},
     onAddGoal: (String, Double, Double, Int, String, String) -> Unit = { _, _, _, _, _, _ -> },
     onDepositToGoal: (SavingsGoalEntity, Double) -> Unit = { _, _ -> },
-    onDeleteGoal: (SavingsGoalEntity) -> Unit = {}
+    onDeleteGoal: (SavingsGoalEntity) -> Unit = {},
+    onAddDebt: (title: String, totalAmount: Double, remainingAmount: Double, monthlyInstallment: Double, dueDay: Int, notes: String) -> Unit = { _, _, _, _, _, _ -> },
+    onPayDebtInstallment: (DebtEntity, Double) -> Unit = { _, _ -> },
+    onDeleteDebt: (DebtEntity) -> Unit = {}
 ) {
     fun getString(key: String): String = LocalizationUtils.getString(key, currentLanguage)
 
@@ -94,7 +101,8 @@ fun AnalyticsScreen(
         getString("analytics_title"),
         getString("tab_categories"),
         getString("tab_goals"),
-        getString("tab_transactions")
+        getString("tab_transactions"),
+        getString("debts_title")
     )
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -121,7 +129,8 @@ fun AnalyticsScreen(
                             0 -> Icons.Default.BarChart
                             1 -> Icons.Default.Category
                             2 -> Icons.Default.Savings
-                            else -> Icons.Default.ReceiptLong
+                            3 -> Icons.Default.ReceiptLong
+                            else -> Icons.Default.AccountBalance
                         }
                         Icon(imageVector = iconVec, contentDescription = title, modifier = Modifier.size(18.dp))
                     }
@@ -135,7 +144,8 @@ fun AnalyticsScreen(
             0 -> getString("analytics_banner_analytics")
             1 -> getString("analytics_banner_budgets")
             2 -> getString("analytics_banner_goals")
-            else -> getString("analytics_banner_transactions")
+            3 -> getString("analytics_banner_transactions")
+            else -> getString("analytics_banner_debts")
         }
 
         TabInfoBannerCard(infoText = infoBannerText)
@@ -187,6 +197,15 @@ fun AnalyticsScreen(
                 onConfirmSmsTransaction = onConfirmSmsTransaction,
                 onUpdateTransaction = onUpdateTransaction
             )
+
+            else -> DebtsScreen(
+                debts = debts,
+                currencySymbol = currencySymbol,
+                currentLanguage = currentLanguage,
+                onAddDebt = onAddDebt,
+                onPayInstallment = onPayDebtInstallment,
+                onDeleteDebt = onDeleteDebt
+            )
         }
     }
 }
@@ -205,22 +224,42 @@ private fun AnalyticsChartsContent(
 
     val monthlySalary = salarySetting?.monthlySalary ?: 10000.0
 
-    val confirmedTx = transactions.filter { !it.isSmsAutoImported || it.isConfirmed }
-    val expenseTx = confirmedTx.filter { it.type == TransactionType.EXPENSE }
-    val incomeTx = confirmedTx.filter { it.type == TransactionType.INCOME }
+    val confirmedTx by remember(transactions) {
+        derivedStateOf { transactions.filter { !it.isSmsAutoImported || it.isConfirmed } }
+    }
+    val expenseTx by remember(confirmedTx) {
+        derivedStateOf { confirmedTx.filter { it.type == TransactionType.EXPENSE } }
+    }
+    val incomeTx by remember(confirmedTx) {
+        derivedStateOf { confirmedTx.filter { it.type == TransactionType.INCOME } }
+    }
 
-    val totalExpense = expenseTx.sumOf { it.amount }
-    val totalIncome = monthlySalary + incomeTx.sumOf { it.amount }
+    val totalExpense by remember(expenseTx) {
+        derivedStateOf { expenseTx.sumOf { it.amount } }
+    }
+    val totalIncome by remember(monthlySalary, incomeTx) {
+        derivedStateOf { monthlySalary + incomeTx.sumOf { it.amount } }
+    }
 
-    val catMap = categories.associateBy { it.id }
-    val categorySpentTotals = expenseTx.groupBy { it.categoryId }
-        .mapValues { entry -> entry.value.sumOf { it.amount } }
+    val catMap by remember(categories) {
+        derivedStateOf { categories.associateBy { it.id } }
+    }
+    val categorySpentTotals by remember(expenseTx) {
+        derivedStateOf {
+            expenseTx.groupBy { it.categoryId }
+                .mapValues { entry -> entry.value.sumOf { it.amount } }
+        }
+    }
 
-    val chartItems = categorySpentTotals.mapNotNull { (catId, spent) ->
-        val cat = catMap[catId] ?: return@mapNotNull null
-        val pct = if (totalExpense > 0) ((spent / totalExpense) * 100).toFloat() else 0f
-        CategoryExpenseItem(category = cat, amount = spent, percentage = pct)
-    }.sortedByDescending { it.amount }
+    val chartItems by remember(categorySpentTotals, catMap, totalExpense) {
+        derivedStateOf {
+            categorySpentTotals.mapNotNull { (catId, spent) ->
+                val cat = catMap[catId] ?: return@mapNotNull null
+                val pct = if (totalExpense > 0) ((spent / totalExpense) * 100).toFloat() else 0f
+                CategoryExpenseItem(category = cat, amount = spent, percentage = pct)
+            }.sortedByDescending { it.amount }
+        }
+    }
 
     val topCategoryItem = chartItems.firstOrNull()
 

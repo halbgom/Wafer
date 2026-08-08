@@ -106,6 +106,72 @@ object LocalizationUtils {
             "fr" to "Afficher et filtrer toutes vos transactions enregistrées.",
             "es" to "Ver y filtrar todas sus transacciones registradas."
         ),
+        "analytics_banner_debts" to mapOf(
+            "ar" to "متابعة الديون والالتزامات والأقساط الشهرية المخصومة من الراتب.",
+            "en" to "Track debts, liabilities, and monthly installments deducted from salary.",
+            "fr" to "Suivez les dettes, engagements et versements mensuels déduits du salaire.",
+            "es" to "Rastree deudas, obligaciones y cuotas mensuales deducidas del salario."
+        ),
+        "debts_title" to mapOf(
+            "ar" to "الديون والالتزامات",
+            "en" to "Debts & Liabilities",
+            "fr" to "Dettes et Engagements",
+            "es" to "Deudas y Obligaciones"
+        ),
+        "debts_monthly_installment" to mapOf(
+            "ar" to "القسط الشهري",
+            "en" to "Monthly Installment",
+            "fr" to "Versement Mensuel",
+            "es" to "Cuota Mensual"
+        ),
+        "debts_remaining_amount" to mapOf(
+            "ar" to "المبلغ المتبقي",
+            "en" to "Remaining Amount",
+            "fr" to "Montant Restant",
+            "es" to "Monto Restante"
+        ),
+        "debts_pay_installment" to mapOf(
+            "ar" to "سداد دفعة",
+            "en" to "Make Payment",
+            "fr" to "Effectuer un Paiement",
+            "es" to "Realizar Pago"
+        ),
+        "debts_add_new" to mapOf(
+            "ar" to "إضافة دين/قسط جديد",
+            "en" to "Add New Debt",
+            "fr" to "Ajouter une Dette",
+            "es" to "Agregar Nueva Deuda"
+        ),
+        "debts_total_amount" to mapOf(
+            "ar" to "إجمالي الدين الأصلي",
+            "en" to "Total Debt Amount",
+            "fr" to "Montant Total de la Dette",
+            "es" to "Monto Total de la Deuda"
+        ),
+        "debts_due_day" to mapOf(
+            "ar" to "يوم الاستحقاق الشهري",
+            "en" to "Monthly Due Day",
+            "fr" to "Jour d'échéance mensuel",
+            "es" to "Día de vencimiento mensual"
+        ),
+        "debts_paid" to mapOf(
+            "ar" to "المبلغ المسدد",
+            "en" to "Paid Amount",
+            "fr" to "Montant Payé",
+            "es" to "Monto Pagado"
+        ),
+        "debts_no_debts" to mapOf(
+            "ar" to "لا توجد ديون أو التزامات قائمة حالياً",
+            "en" to "No active debts or liabilities currently",
+            "fr" to "Aucune dette ou engagement actif actuellement",
+            "es" to "No hay deudas u obligaciones activas actualmente"
+        ),
+        "debts_impact_notice" to mapOf(
+            "ar" to "يتم خصم مجموع الأقساط الشهرية تلقائياً من 'الراتب الصافي المتاح' في الشاشة الرئيسية.",
+            "en" to "Total monthly installments are automatically deducted from 'Net Available Salary' on the dashboard.",
+            "fr" to "Le total des versements mensuels est automatiquement déduit du 'Salaire Net Disponible' sur le tableau de bord.",
+            "es" to "El total de cuotas mensuales se deduce automáticamente del 'Sueldo Neto Disponible' en el panel."
+        ),
         "analytics_expense_by_category" to mapOf("ar" to "توزيع المصروفات حسب الفئة", "en" to "Expenses by Category", "fr" to "Dépenses par Catégorie", "es" to "Gastos por Categoría"),
         "analytics_cashflow" to mapOf("ar" to "مقارنة الدخل مع المصروفات", "en" to "Income vs Expense Breakdown", "fr" to "Revenu vs Dépenses", "es" to "Ingresos vs Gastos"),
         "analytics_savings_rate" to mapOf("ar" to "نسبة الادخار الحالية", "en" to "Savings Rate", "fr" to "Taux d'Épargne", "es" to "Tasa de Ahorro"),

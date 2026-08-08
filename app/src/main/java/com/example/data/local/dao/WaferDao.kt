@@ -8,6 +8,7 @@ import androidx.room.Query
 import androidx.room.Update
 import com.example.data.local.entities.AppSettingsEntity
 import com.example.data.local.entities.CategoryEntity
+import com.example.data.local.entities.DebtEntity
 import com.example.data.local.entities.RecurringExpenseEntity
 import com.example.data.local.entities.SalaryEntity
 import com.example.data.local.entities.SavingsGoalEntity
@@ -91,4 +92,17 @@ interface WaferDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrUpdateSettings(settings: AppSettingsEntity)
+
+    // Debts & Liabilities
+    @Query("SELECT * FROM debts ORDER BY dueDay ASC")
+    fun getAllDebts(): Flow<List<DebtEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertDebt(debt: DebtEntity): Long
+
+    @Update
+    suspend fun updateDebt(debt: DebtEntity)
+
+    @Delete
+    suspend fun deleteDebt(debt: DebtEntity)
 }

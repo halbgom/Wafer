@@ -92,9 +92,10 @@ fun DonutChart(
                 } else {
                     var startAngle = -90f
                     for (item in items) {
+                        val colorHex = item.category.colorHex
                         val color = try {
-                            Color(android.graphics.Color.parseColor(item.category.colorHex))
-                        } catch (e: Exception) {
+                            Color(android.graphics.Color.parseColor(colorHex))
+                        } catch (_: Exception) {
                             primaryColor
                         }
 

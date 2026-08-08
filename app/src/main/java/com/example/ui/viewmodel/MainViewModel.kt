@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.local.WaferDatabase
 import com.example.data.local.entities.AppSettingsEntity
 import com.example.data.local.entities.CategoryEntity
+import com.example.data.local.entities.DebtEntity
 import com.example.data.local.entities.PaymentMethod
 import com.example.data.local.entities.RecurringExpenseEntity
 import com.example.data.local.entities.SalaryEntity
@@ -78,6 +79,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     )
 
     val goalsState: StateFlow<List<SavingsGoalEntity>> = repository.allSavingsGoals.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
+
+    val debtsState: StateFlow<List<DebtEntity>> = repository.allDebts.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = emptyList()
@@ -341,7 +348,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun updateSalary(newAmount: Double, currency: String, payday: Int) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.saveSalary(
                 SalaryEntity(
                     id = 1,
@@ -434,7 +441,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun updateCurrency(currencyCode: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             settingsState.value?.let { current ->
                 repository.updateSettings(current.copy(currencyCode = currencyCode))
                 val currentSal = salaryState.value
@@ -447,7 +454,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun addCategory(nameAr: String, nameEn: String, nameFr: String, icon: String, colorHex: String, limit: Double) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.addCategory(
                 CategoryEntity(
                     nameAr = nameAr,
@@ -464,21 +471,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun updateCategoryBudget(category: CategoryEntity, newLimit: Double) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.updateCategory(category.copy(budgetLimit = newLimit))
             _userMessage.value = "تم تحديث ميزانية الفئة"
         }
     }
 
     fun deleteCategory(category: CategoryEntity) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.deleteCategory(category)
             _userMessage.value = "تم حذف الفئة"
         }
     }
 
     fun addSavingsGoal(title: String, targetAmount: Double, initialAmount: Double, targetDays: Int, icon: String, color: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             val targetDate = System.currentTimeMillis() + (targetDays * 86400000L)
             repository.addSavingsGoal(
                 SavingsGoalEntity(
@@ -495,7 +502,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun depositToSavingsGoal(goal: SavingsGoalEntity, depositAmount: Double) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             val updated = goal.copy(currentAmount = goal.currentAmount + depositAmount)
             repository.updateSavingsGoal(updated)
             _userMessage.value = "تمت إضافة المبلغ للهدر المالي"
@@ -503,14 +510,52 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun deleteSavingsGoal(goal: SavingsGoalEntity) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.deleteSavingsGoal(goal)
             _userMessage.value = "تم حذف الهدف المالي"
         }
     }
 
+    // Debts Management
+    fun addDebt(title: String, totalAmount: Double, remainingAmount: Double, monthlyInstallment: Double, dueDay: Int, notes: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.addDebt(
+                DebtEntity(
+                    title = title,
+                    totalAmount = totalAmount,
+                    remainingAmount = remainingAmount,
+                    monthlyInstallment = monthlyInstallment,
+                    dueDay = dueDay,
+                    notes = notes
+                )
+            )
+            _userMessage.value = "تمت إضافة الدين/الالتزام بنجاح"
+        }
+    }
+
+    fun payDebtInstallment(debt: DebtEntity, paymentAmount: Double) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.payDebtInstallment(debt, paymentAmount)
+            _userMessage.value = "تم تسديد الدفعة بنجاح"
+        }
+    }
+
+    fun deleteDebt(debt: DebtEntity) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.deleteDebt(debt)
+            _userMessage.value = "تم حذف الدين"
+        }
+    }
+
+    fun updateDebt(debt: DebtEntity) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.updateDebt(debt)
+            _userMessage.value = "تم تحديث بيانات الدين"
+        }
+    }
+
     fun addRecurringExpense(title: String, amount: Double, categoryId: Int, dayOfMonth: Int, autoDeduct: Boolean) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.addRecurringExpense(
                 RecurringExpenseEntity(
                     title = title,
@@ -526,13 +571,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun toggleRecurringExpense(rec: RecurringExpenseEntity) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.updateRecurringExpense(rec.copy(isEnabled = !rec.isEnabled))
         }
     }
 
     fun deleteRecurringExpense(rec: RecurringExpenseEntity) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.deleteRecurringExpense(rec)
             _userMessage.value = "تم حذف المصروف الدوري"
         }
@@ -575,7 +620,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun updateLanguage(lang: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             settingsState.value?.let { current ->
                 repository.updateSettings(current.copy(language = lang))
                 _userMessage.value = when (lang) {

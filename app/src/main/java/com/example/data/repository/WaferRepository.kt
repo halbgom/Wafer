@@ -3,6 +3,7 @@ package com.example.data.repository
 import com.example.data.local.dao.WaferDao
 import com.example.data.local.entities.AppSettingsEntity
 import com.example.data.local.entities.CategoryEntity
+import com.example.data.local.entities.DebtEntity
 import com.example.data.local.entities.PaymentMethod
 import com.example.data.local.entities.RecurringExpenseEntity
 import com.example.data.local.entities.SalaryEntity
@@ -26,6 +27,7 @@ class WaferRepository(private val dao: WaferDao) {
     val allTransactions: Flow<List<TransactionEntity>> = dao.getAllTransactions()
     val allRecurringExpenses: Flow<List<RecurringExpenseEntity>> = dao.getAllRecurringExpenses()
     val allSavingsGoals: Flow<List<SavingsGoalEntity>> = dao.getAllSavingsGoals()
+    val allDebts: Flow<List<DebtEntity>> = dao.getAllDebts()
     val appSettings: Flow<AppSettingsEntity?> = dao.getAppSettings()
 
     suspend fun initializeDefaultDataIfEmpty() = withContext(Dispatchers.IO) {
@@ -265,5 +267,23 @@ class WaferRepository(private val dao: WaferDao) {
                 dao.insertTransaction(t)
             }
         }
+    }
+
+    // Debts & Liabilities
+    suspend fun addDebt(debt: DebtEntity) = withContext(Dispatchers.IO) {
+        dao.insertDebt(debt)
+    }
+
+    suspend fun updateDebt(debt: DebtEntity) = withContext(Dispatchers.IO) {
+        dao.updateDebt(debt)
+    }
+
+    suspend fun deleteDebt(debt: DebtEntity) = withContext(Dispatchers.IO) {
+        dao.deleteDebt(debt)
+    }
+
+    suspend fun payDebtInstallment(debt: DebtEntity, paymentAmount: Double) = withContext(Dispatchers.IO) {
+        val newRemaining = (debt.remainingAmount - paymentAmount).coerceAtLeast(0.0)
+        dao.updateDebt(debt.copy(remainingAmount = newRemaining))
     }
 }

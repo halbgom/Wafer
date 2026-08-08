@@ -7,6 +7,7 @@ import androidx.room.RoomDatabase
 import com.example.data.local.dao.WaferDao
 import com.example.data.local.entities.AppSettingsEntity
 import com.example.data.local.entities.CategoryEntity
+import com.example.data.local.entities.DebtEntity
 import com.example.data.local.entities.RecurringExpenseEntity
 import com.example.data.local.entities.SalaryEntity
 import com.example.data.local.entities.SavingsGoalEntity
@@ -19,9 +20,10 @@ import com.example.data.local.entities.TransactionEntity
         TransactionEntity::class,
         RecurringExpenseEntity::class,
         SavingsGoalEntity::class,
-        AppSettingsEntity::class
+        AppSettingsEntity::class,
+        DebtEntity::class
     ],
-    version = 8,
+    version = 9,
     exportSchema = false
 )
 abstract class WaferDatabase : RoomDatabase() {

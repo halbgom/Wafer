@@ -51,6 +51,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -89,12 +90,22 @@ fun CategoriesBudgetScreen(
     var showAddCategoryDialog by remember { mutableStateOf(false) }
     var selectedCategoryForEdit by remember { mutableStateOf<CategoryEntity?>(null) }
 
-    val expenseTx = transactions.filter { it.type == TransactionType.EXPENSE && (!it.isSmsAutoImported || it.isConfirmed) }
-    val categorySpentMap = expenseTx.groupBy { it.categoryId }
-        .mapValues { entry -> entry.value.sumOf { it.amount } }
+    val expenseTx by remember(transactions) {
+        derivedStateOf { transactions.filter { it.type == TransactionType.EXPENSE && (!it.isSmsAutoImported || it.isConfirmed) } }
+    }
+    val categorySpentMap by remember(expenseTx) {
+        derivedStateOf {
+            expenseTx.groupBy { it.categoryId }
+                .mapValues { entry -> entry.value.sumOf { it.amount } }
+        }
+    }
 
-    val totalAllocatedBudget = categories.sumOf { it.budgetLimit }
-    val totalSpentAcrossCategories = expenseTx.sumOf { it.amount }
+    val totalAllocatedBudget by remember(categories) {
+        derivedStateOf { categories.sumOf { it.budgetLimit } }
+    }
+    val totalSpentAcrossCategories by remember(expenseTx) {
+        derivedStateOf { expenseTx.sumOf { it.amount } }
+    }
 
     Scaffold(
         floatingActionButton = {

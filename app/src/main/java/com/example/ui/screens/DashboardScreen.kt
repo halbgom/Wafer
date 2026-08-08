@@ -19,8 +19,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarToday
@@ -70,6 +72,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.example.data.local.entities.CategoryEntity
+import com.example.data.local.entities.DebtEntity
 import com.example.data.local.entities.PaymentMethod
 import com.example.data.local.entities.SalaryEntity
 import com.example.data.local.entities.TransactionEntity
@@ -92,6 +95,7 @@ fun DashboardScreen(
     transactions: List<TransactionEntity>,
     budgetAlerts: List<BudgetAlert>,
     currentLanguage: String = "ar",
+    debts: List<DebtEntity> = emptyList(),
     currentSalaryCycle: SalaryCycle? = null,
     availableSalaryCycles: List<SalaryCycle> = emptyList(),
     selectedCycleOffset: Int = 0,
@@ -103,7 +107,8 @@ fun DashboardScreen(
     onScanSms: () -> Unit,
     onNavigateToTransactions: () -> Unit,
     onNavigateToCategories: () -> Unit,
-    onNavigateToGoals: () -> Unit
+    onNavigateToGoals: () -> Unit,
+    onNavigateToDebts: () -> Unit = {}
 ) {
     fun getString(key: String): String = LocalizationUtils.getString(key, currentLanguage)
 
@@ -130,8 +135,14 @@ fun DashboardScreen(
         }
     }
 
-    val totalAvailableIncome by remember(monthlySalary, totalIncomeThisMonth) {
-        derivedStateOf { monthlySalary + totalIncomeThisMonth }
+    val totalMonthlyInstallments by remember(debts) {
+        derivedStateOf {
+            debts.filter { it.remainingAmount > 0 }.sumOf { it.monthlyInstallment }
+        }
+    }
+
+    val totalAvailableIncome by remember(monthlySalary, totalIncomeThisMonth, totalMonthlyInstallments) {
+        derivedStateOf { (monthlySalary + totalIncomeThisMonth - totalMonthlyInstallments).coerceAtLeast(0.0) }
     }
 
     val remainingBalance by remember(totalAvailableIncome, totalExpenseThisMonth) {
@@ -461,6 +472,68 @@ fun DashboardScreen(
                                 }
                             }
                         }
+                    }
+                }
+            }
+
+            // Debts Overview Banner
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (totalMonthlyInstallments > 0) Color(0xFFEF4444).copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                    ),
+                    onClick = onNavigateToDebts
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = if (totalMonthlyInstallments > 0) Color(0xFFEF4444).copy(alpha = 0.15f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+                                modifier = Modifier.size(38.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Default.AccountBalance,
+                                        contentDescription = null,
+                                        tint = if (totalMonthlyInstallments > 0) Color(0xFFEF4444) else MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text(
+                                    text = getString("debts_title"),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = if (totalMonthlyInstallments > 0)
+                                        "${getString("debts_monthly_installment")}: ${String.format("%.1f", totalMonthlyInstallments)} $currency (${getString("debts_impact_notice")})"
+                                    else
+                                        getString("debts_no_debts"),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = "Navigate to Debts",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
