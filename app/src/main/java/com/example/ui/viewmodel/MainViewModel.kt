@@ -88,6 +88,47 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         initialValue = null
     )
 
+    val isProUser: StateFlow<Boolean> = settingsState.map { it?.isProUser ?: false }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = false
+    )
+
+    fun activateProVersion(promoCode: String = "IN_APP_PURCHASE") {
+        viewModelScope.launch(Dispatchers.IO) {
+            val current = settingsState.value ?: AppSettingsEntity()
+            repository.updateSettings(
+                current.copy(
+                    isProUser = true,
+                    appliedPromoCode = promoCode
+                )
+            )
+            _userMessage.value = "تم تفعيل النسخة الكاملة (Pro) مدى الحياة بنجاح! 🎉"
+        }
+    }
+
+    fun applyPromoCode(code: String): Pair<Boolean, String> {
+        val trimmed = code.trim().uppercase()
+        val validCodes = listOf(
+            "WAFER2026PRO",
+            "WAFERVIP2026",
+            "SAVINGMASTER2026",
+            "WAFERFULLACCESS",
+            "PROMO2026WAFER",
+            "WAFERPREMIUM100",
+            "WAFERBONUS2026",
+            "WAFERFREEPRO2026",
+            "SMARTSAVINGPRO",
+            "WAFERLIFETIME2026"
+        )
+        return if (trimmed in validCodes) {
+            activateProVersion(trimmed)
+            Pair(true, "تم تفعيل الكود الترويجي والنسخة الكاملة بنجاح! 🎉")
+        } else {
+            Pair(false, "الكود الترويجي غير صحيح أو انتهت صلاحيته")
+        }
+    }
+
     // Lock screen / Biometric authentication state
     private val _isUnlocked = MutableStateFlow(true)
     val isUnlocked: StateFlow<Boolean> = _isUnlocked.asStateFlow()

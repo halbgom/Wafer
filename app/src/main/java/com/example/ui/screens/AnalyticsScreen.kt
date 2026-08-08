@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,6 +69,8 @@ fun AnalyticsScreen(
     currencySymbol: String,
     currentLanguage: String = "ar",
     initialSubTab: Int = 0,
+    isProUser: Boolean = false,
+    onOpenPaywall: () -> Unit = {},
     onQueryChange: (String) -> Unit = {},
     onCategoryFilterChange: (Int?) -> Unit = {},
     onPaymentMethodFilterChange: (PaymentMethod?) -> Unit = {},
@@ -145,7 +148,9 @@ fun AnalyticsScreen(
                 categories = categories,
                 transactions = transactions,
                 currencySymbol = currencySymbol,
-                currentLanguage = currentLanguage
+                currentLanguage = currentLanguage,
+                isProUser = isProUser,
+                onOpenPaywall = onOpenPaywall
             )
 
             1 -> CategoriesBudgetScreen(
@@ -192,7 +197,9 @@ private fun AnalyticsChartsContent(
     categories: List<CategoryEntity>,
     transactions: List<TransactionEntity>,
     currencySymbol: String,
-    currentLanguage: String = "ar"
+    currentLanguage: String = "ar",
+    isProUser: Boolean = false,
+    onOpenPaywall: () -> Unit = {}
 ) {
     fun getString(key: String): String = LocalizationUtils.getString(key, currentLanguage)
 
@@ -225,14 +232,19 @@ private fun AnalyticsChartsContent(
     ) {
         item { Spacer(modifier = Modifier.height(4.dp)) }
 
-        // Smart Insight Card
+        // Smart Insight Card (Gated for Pro)
         item {
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (!isProUser) Modifier.clickable { onOpenPaywall() } else Modifier
+                    ),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.8f)
-                )
+                    containerColor = if (isProUser) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.8f) else Color(0xFFFFFBEB)
+                ),
+                border = if (!isProUser) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFCD34D)) else null
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),
@@ -242,7 +254,7 @@ private fun AnalyticsChartsContent(
                         modifier = Modifier
                             .size(44.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary),
+                            .background(if (isProUser) MaterialTheme.colorScheme.primary else Color(0xFFF59E0B)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -255,14 +267,34 @@ private fun AnalyticsChartsContent(
                     Spacer(modifier = Modifier.width(12.dp))
 
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = getString("analytics_smart_tips"),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = getString("analytics_smart_tips"),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isProUser) MaterialTheme.colorScheme.onPrimaryContainer else Color(0xFF92400E)
+                            )
+                            if (!isProUser) {
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "🔒 Pro",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color(0xFFD97706)
+                                )
+                            }
+                        }
+
                         Spacer(modifier = Modifier.height(4.dp))
-                        val text = if (topCategoryItem != null) {
+
+                        val text = if (!isProUser) {
+                            when (currentLanguage) {
+                                "en" -> "Pro Feature: Unlock AI personalized saving suggestions & spending insights (Tap to upgrade)."
+                                "fr" -> "Fonctionnalité Pro : Débloquez les conseils d'épargne personnalisés par IA."
+                                "es" -> "Función Pro: Desbloquee sugerencias de ahorro personalizadas por IA."
+                                else -> "ميزة مدفوعة: فتح توجيهات واقتراحات الذكاء الاصطناعي المخصصة للادخار (اضغط للترقية)."
+                            }
+                        } else if (topCategoryItem != null) {
                             val catName = topCategoryItem.category.getLocalizedName(currentLanguage)
                             when (currentLanguage) {
                                 "en" -> "Top spending category is ($catName) at ${topCategoryItem.percentage.toInt()}% of total monthly expenses."
@@ -278,10 +310,11 @@ private fun AnalyticsChartsContent(
                                 else -> "قم بتسجيل مصروفاتك لمشاهدة التحليل التلقائي لتوزيع ميزانيتك."
                             }
                         }
+
                         Text(
                             text = text,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
+                            color = if (isProUser) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f) else Color(0xFFB45309)
                         )
                     }
                 }

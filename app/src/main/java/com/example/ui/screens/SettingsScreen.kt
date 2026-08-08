@@ -43,9 +43,11 @@ import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Payment
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -112,6 +114,8 @@ fun SettingsScreen(
     currentThemeMode: String = "SYSTEM",
     currentCurrencyCode: String = "JOD",
     salarySetting: SalaryEntity? = null,
+    isProUser: Boolean = false,
+    appliedPromoCode: String = "",
     onToggleBiometric: (Boolean) -> Unit,
     onChangeLanguage: (String) -> Unit,
     onChangeThemeColor: (String) -> Unit,
@@ -128,6 +132,8 @@ fun SettingsScreen(
     onDeleteLocalBackups: () -> Unit = {},
     onExportPdfReport: () -> Unit,
     onExportExcelReport: () -> Unit,
+    onApplyPromoCode: (String) -> Pair<Boolean, String> = { Pair(false, "") },
+    onOpenPaywall: () -> Unit = {},
     isExporting: Boolean = false
 ) {
     val context = LocalContext.current
@@ -138,6 +144,7 @@ fun SettingsScreen(
     var importJsonText by remember { mutableStateOf("") }
     var expandedLangMenu by remember { mutableStateOf(false) }
     var expandedCurrencyMenu by remember { mutableStateOf(false) }
+    var settingsPromoCodeInput by remember { mutableStateOf("") }
 
     // SAF File Picker for JSON Backup Restoration
     val jsonPickerLauncher = rememberLauncherForActivityResult(
@@ -194,6 +201,142 @@ fun SettingsScreen(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
+        }
+
+        // Pro Status & Upgrade Banner Card
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (isProUser) Color(0xFFFFFBEB) else MaterialTheme.colorScheme.surface
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.5.dp,
+                    if (isProUser) Color(0xFFF59E0B) else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                )
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(CircleShape)
+                                    .background(if (isProUser) Color(0xFFF59E0B) else Color(0xFF10B981)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Star,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.width(12.dp))
+
+                            Column {
+                                Text(
+                                    text = if (isProUser) getString("pro_badge_active") else getString("pro_title"),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isProUser) Color(0xFF92400E) else MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = if (isProUser && appliedPromoCode.isNotBlank()) "كود التفعيل: $appliedPromoCode" else getString("pro_one_time_desc"),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (isProUser) Color(0xFFB45309) else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+
+                    if (!isProUser) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Button(
+                            onClick = onOpenPaywall,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF10B981)
+                            )
+                        ) {
+                            Text(
+                                text = getString("pro_upgrade_btn"),
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Dedicated Promo Code Input Card
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = getString("pro_has_promo_code"),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = settingsPromoCodeInput,
+                            onValueChange = { settingsPromoCodeInput = it },
+                            placeholder = { Text(getString("pro_promo_placeholder")) },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp)
+                        )
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        Button(
+                            onClick = {
+                                if (settingsPromoCodeInput.isNotBlank()) {
+                                    val (success, msg) = onApplyPromoCode(settingsPromoCodeInput)
+                                    Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                                    if (success) {
+                                        settingsPromoCodeInput = ""
+                                    }
+                                }
+                            },
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(getString("pro_apply_btn"))
+                        }
+                    }
+                }
+            }
         }
 
         // Monthly Salary & Payday Cycle Settings Card
@@ -482,11 +625,19 @@ fun SettingsScreen(
                             }
                             val isSelected = currentThemeColorHex.equals(option.hex, ignoreCase = true)
 
+                            val isDefaultGreen = option.hex.equals("#10B981", ignoreCase = true)
+
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(14.dp))
-                                    .clickable { onChangeThemeColor(option.hex) }
+                                    .clickable {
+                                        if (isDefaultGreen || isProUser) {
+                                            onChangeThemeColor(option.hex)
+                                        } else {
+                                            onOpenPaywall()
+                                        }
+                                    }
                                     .padding(4.dp)
                             ) {
                                 Box(
@@ -507,6 +658,13 @@ fun SettingsScreen(
                                             contentDescription = null,
                                             tint = Color.White,
                                             modifier = Modifier.size(24.dp)
+                                        )
+                                    } else if (!isDefaultGreen && !isProUser) {
+                                        Icon(
+                                            imageVector = Icons.Default.Lock,
+                                            contentDescription = "Pro required",
+                                            tint = Color.White.copy(alpha = 0.85f),
+                                            modifier = Modifier.size(16.dp)
                                         )
                                     }
                                 }

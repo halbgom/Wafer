@@ -23,5 +23,7 @@ data class AppSettingsEntity(
     val userEmail: String = "",
     val accentColorHex: String = "#10B981",
     val currencyCode: String = "JOD",
-    val appInstallTimestamp: Long = System.currentTimeMillis()
+    val appInstallTimestamp: Long = System.currentTimeMillis(),
+    val isProUser: Boolean = false,
+    val appliedPromoCode: String = ""
 )

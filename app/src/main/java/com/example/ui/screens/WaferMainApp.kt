@@ -97,9 +97,12 @@ fun WaferMainApp(
 
     val lastDeletedTransaction by viewModel.lastDeletedTransaction.collectAsState()
     val isExportingReport by viewModel.isExportingReport.collectAsStateWithLifecycle()
+    val isProUser by viewModel.isProUser.collectAsStateWithLifecycle()
 
     var selectedTab by remember { mutableStateOf(NavigationTab.DASHBOARD) }
     var analyticsSubTab by remember { mutableIntStateOf(0) }
+    var showPaywallDialog by remember { mutableStateOf(false) }
+    var paywallFeatureTitle by remember { mutableStateOf<String?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     val currentLang = settingsState?.language ?: "ar"
@@ -373,6 +376,11 @@ fun WaferMainApp(
                         currencySymbol = currSymbol,
                         currentLanguage = currentLang,
                         initialSubTab = analyticsSubTab,
+                        isProUser = isProUser,
+                        onOpenPaywall = {
+                            paywallFeatureTitle = LocalizationUtils.getString("pro_feature_ai", currentLang)
+                            showPaywallDialog = true
+                        },
                         onQueryChange = { q -> viewModel.setFilterQuery(q) },
                         onCategoryFilterChange = { catId -> viewModel.setFilterCategory(catId) },
                         onPaymentMethodFilterChange = { method -> viewModel.setFilterPaymentMethod(method) },
@@ -409,6 +417,8 @@ fun WaferMainApp(
                         currentThemeMode = settingsState?.themeMode ?: "SYSTEM",
                         currentCurrencyCode = settingsState?.currencyCode ?: salaryState?.currencySymbol ?: "JOD",
                         salarySetting = salaryState,
+                        isProUser = isProUser,
+                        appliedPromoCode = settingsState?.appliedPromoCode ?: "",
                         onToggleBiometric = { viewModel.toggleBiometric(it) },
                         onChangeLanguage = { viewModel.updateLanguage(it) },
                         onChangeThemeColor = { viewModel.updateThemeColorHex(it) },
@@ -419,12 +429,17 @@ fun WaferMainApp(
                         },
                         onGoogleSignInClick = onGoogleSignInClick,
                         onScanSms = {
-                            smsPermissionLauncher.launch(
-                                arrayOf(
-                                    android.Manifest.permission.RECEIVE_SMS,
-                                    android.Manifest.permission.READ_SMS
+                            if (isProUser) {
+                                smsPermissionLauncher.launch(
+                                    arrayOf(
+                                        android.Manifest.permission.RECEIVE_SMS,
+                                        android.Manifest.permission.READ_SMS
+                                    )
                                 )
-                            )
+                            } else {
+                                paywallFeatureTitle = LocalizationUtils.getString("pro_feature_sms", currentLang)
+                                showPaywallDialog = true
+                            }
                         },
                         onExportBackupJson = { viewModel.generateBackupJson() },
                         onImportBackupJson = { viewModel.restoreBackupJson(it) },
@@ -432,11 +447,45 @@ fun WaferMainApp(
                         onRestoreBackupUri = { uri -> viewModel.restoreBackupFromUri(context, uri) },
                         onClearData = { viewModel.clearAllData(context) },
                         onDeleteLocalBackups = { viewModel.deleteAllLocalBackups(context) },
-                        onExportPdfReport = { viewModel.exportPdfReport(context) },
-                        onExportExcelReport = { viewModel.exportExcelReport(context) },
+                        onExportPdfReport = {
+                            if (isProUser) {
+                                viewModel.exportPdfReport(context)
+                            } else {
+                                paywallFeatureTitle = LocalizationUtils.getString("pro_feature_reports", currentLang)
+                                showPaywallDialog = true
+                            }
+                        },
+                        onExportExcelReport = {
+                            if (isProUser) {
+                                viewModel.exportExcelReport(context)
+                            } else {
+                                paywallFeatureTitle = LocalizationUtils.getString("pro_feature_reports", currentLang)
+                                showPaywallDialog = true
+                            }
+                        },
+                        onApplyPromoCode = { code -> viewModel.applyPromoCode(code) },
+                        onOpenPaywall = {
+                            paywallFeatureTitle = null
+                            showPaywallDialog = true
+                        },
                         isExporting = isExportingReport
                     )
                 }
+            }
+
+            if (showPaywallDialog) {
+                com.example.ui.components.ProPaywallDialog(
+                    currentLanguage = currentLang,
+                    featureTitle = paywallFeatureTitle,
+                    onDismiss = { showPaywallDialog = false },
+                    onPurchasePro = {
+                        viewModel.activateProVersion("IN_APP_PURCHASE")
+                        showPaywallDialog = false
+                    },
+                    onApplyPromoCode = { code ->
+                        viewModel.applyPromoCode(code)
+                    }
+                )
             }
         }
     }

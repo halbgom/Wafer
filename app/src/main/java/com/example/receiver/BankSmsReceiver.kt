@@ -39,13 +39,19 @@ class BankSmsReceiver : BroadcastReceiver() {
             val pendingResult = goAsync()
             CoroutineScope(Dispatchers.IO).launch {
                 try {
-                    val db = WaferDatabase.getDatabase(context)
-                    val settings = db.waferDao().getAppSettingsOneShot()
-                    val appInstallTime = settings?.appInstallTimestamp ?: System.currentTimeMillis()
-                    if (timestamp < appInstallTime - 86400000L) {
+                    val calendar = java.util.Calendar.getInstance().apply {
+                        set(java.util.Calendar.DAY_OF_MONTH, 1)
+                        set(java.util.Calendar.HOUR_OF_DAY, 0)
+                        set(java.util.Calendar.MINUTE, 0)
+                        set(java.util.Calendar.SECOND, 0)
+                        set(java.util.Calendar.MILLISECOND, 0)
+                    }
+                    val minAllowedDate = calendar.timeInMillis
+                    if (timestamp < minAllowedDate) {
                         return@launch
                     }
 
+                    val db = com.example.data.local.WaferDatabase.getDatabase(context)
                     val entity = BankSmsParser.toTransactionEntity(parsedTx)
                     val insertedId = db.waferDao().insertTransaction(entity)
 

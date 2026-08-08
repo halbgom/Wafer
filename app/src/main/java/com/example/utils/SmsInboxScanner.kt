@@ -25,9 +25,14 @@ object SmsInboxScanner {
             )
 
             val db = WaferDatabase.getDatabase(context)
-            val settings = db.waferDao().getAppSettingsOneShot()
-            val appInstallTime = settings?.appInstallTimestamp ?: System.currentTimeMillis()
-            val minAllowedDate = appInstallTime - 86400000L // 1 day before app install date
+            val calendar = java.util.Calendar.getInstance().apply {
+                set(java.util.Calendar.DAY_OF_MONTH, 1)
+                set(java.util.Calendar.HOUR_OF_DAY, 0)
+                set(java.util.Calendar.MINUTE, 0)
+                set(java.util.Calendar.SECOND, 0)
+                set(java.util.Calendar.MILLISECOND, 0)
+            }
+            val minAllowedDate = calendar.timeInMillis
 
             val recentTx = db.waferDao().getRecentTransactionsList()
             val currentUser = try {
