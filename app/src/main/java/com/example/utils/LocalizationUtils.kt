@@ -82,6 +82,30 @@ object LocalizationUtils {
 
         // Analytics Screen
         "analytics_title" to mapOf("ar" to "التقارير المالية والتحليلات", "en" to "Financial Reports & Analytics", "fr" to "Rapports Financiers & Analyses", "es" to "Informes Financieros y Analítica"),
+        "analytics_banner_analytics" to mapOf(
+            "ar" to "نظرة شاملة وتحليل دقيق لتوزيع مصروفاتك وتدفقاتك المالية خلال الشهر.",
+            "en" to "Comprehensive overview and detailed breakdown of your monthly expenses.",
+            "fr" to "Aperçu complet et analyse détaillée de vos dépenses mensuelles.",
+            "es" to "Visión general completa y desglose detallado de sus gastos mensuales."
+        ),
+        "analytics_banner_budgets" to mapOf(
+            "ar" to "متابعة حدود الميزانية المخصصة لكل فئة وتنبيهات الاستهلاك.",
+            "en" to "Track budget limits and spending progress per category.",
+            "fr" to "Suivi des limites budgétaires et alertes de consommation par catégorie.",
+            "es" to "Seguimiento de límites presupuestarios y alertas por categoría."
+        ),
+        "analytics_banner_goals" to mapOf(
+            "ar" to "إدارة أهداف التوفير والادخار ومتابعة نسبة الإنجاز لكل هدف.",
+            "en" to "Manage savings goals and track completion progress.",
+            "fr" to "Gérer les objectifs d'épargne et suivre la progression.",
+            "es" to "Gestionar objetivos de ahorro y seguimiento del progreso."
+        ),
+        "analytics_banner_transactions" to mapOf(
+            "ar" to "سجل واستعراض كافة العمليات المالية مع إمكانية التصفية والبحث.",
+            "en" to "View and filter all your recorded transactions.",
+            "fr" to "Afficher et filtrer toutes vos transactions enregistrées.",
+            "es" to "Ver y filtrar todas sus transacciones registradas."
+        ),
         "analytics_expense_by_category" to mapOf("ar" to "توزيع المصروفات حسب الفئة", "en" to "Expenses by Category", "fr" to "Dépenses par Catégorie", "es" to "Gastos por Categoría"),
         "analytics_cashflow" to mapOf("ar" to "مقارنة الدخل مع المصروفات", "en" to "Income vs Expense Breakdown", "fr" to "Revenu vs Dépenses", "es" to "Ingresos vs Gastos"),
         "analytics_savings_rate" to mapOf("ar" to "نسبة الادخار الحالية", "en" to "Savings Rate", "fr" to "Taux d'Épargne", "es" to "Tasa de Ahorro"),

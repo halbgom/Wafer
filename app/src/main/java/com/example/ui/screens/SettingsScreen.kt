@@ -1138,6 +1138,7 @@ fun SettingsScreen(
                         ) {
                             items(themeColorOptions) { option ->
                                 val isSelected = currentThemeColorHex.equals(option.hex, ignoreCase = true)
+                                val isEmerald = option.hex.equals("#10B981", ignoreCase = true)
                                 val optionColor = try {
                                     Color(android.graphics.Color.parseColor(option.hex))
                                 } catch (_: Exception) {
@@ -1154,7 +1155,13 @@ fun SettingsScreen(
                                             color = if (isSelected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
                                             shape = CircleShape
                                         )
-                                        .clickable { onChangeThemeColor(option.hex) },
+                                        .clickable {
+                                            if (isEmerald || isProUser) {
+                                                onChangeThemeColor(option.hex)
+                                            } else {
+                                                onOpenPaywall()
+                                            }
+                                        },
                                     contentAlignment = Alignment.Center
                                 ) {
                                     if (isSelected) {
@@ -1163,6 +1170,13 @@ fun SettingsScreen(
                                             contentDescription = null,
                                             tint = Color.White,
                                             modifier = Modifier.size(20.dp)
+                                        )
+                                    } else if (!isEmerald && !isProUser) {
+                                        Icon(
+                                            imageVector = Icons.Default.Lock,
+                                            contentDescription = null,
+                                            tint = Color.White.copy(alpha = 0.85f),
+                                            modifier = Modifier.size(16.dp)
                                         )
                                     }
                                 }
@@ -1262,6 +1276,15 @@ fun SettingsScreen(
                             text = "تطبيق وَفِّر لإدارة المصاريف والميزانية الشخصية الذكية",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        Text(
+                            text = "تم تطويره بـ❤️ من حمزة السردي 🇯🇴",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.primary
                         )
 
                         Spacer(modifier = Modifier.height(12.dp))
