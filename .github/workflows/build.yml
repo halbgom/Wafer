@@ -24,11 +24,11 @@ jobs:
         with:
           cache-disabled: true
 
-      - name: Generate Gradle Wrapper
-        run: gradle wrapper
-
       - name: Make Gradlew Executable
         run: chmod +x gradlew
+
+      - name: Get SHA-1 Fingerprint
+        run: ./gradlew signingReport
 
       - name: Build Debug APK
         run: ./gradlew assembleDebug
