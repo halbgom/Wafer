@@ -34,29 +34,15 @@ abstract class WaferDatabase : RoomDatabase() {
 
         fun getDatabase(context: Context): WaferDatabase {
             return INSTANCE ?: synchronized(this) {
-                try {
-                    val instance = Room.databaseBuilder(
-                        context.applicationContext,
-                        WaferDatabase::class.java,
-                        "wafer_finance_db"
-                    )
-                    .fallbackToDestructiveMigration()
-                    .build()
-                    INSTANCE = instance
-                    instance
-                } catch (e: Exception) {
-                    // حماية التطبيق من الانهيار عند حدوث تعارض في إصدارات قاعدة البيانات
-                    context.deleteDatabase("wafer_finance_db")
-                    val instance = Room.databaseBuilder(
-                        context.applicationContext,
-                        WaferDatabase::class.java,
-                        "wafer_finance_db"
-                    )
-                    .fallbackToDestructiveMigration()
-                    .build()
-                    INSTANCE = instance
-                    instance
-                }
+                val instance = Room.databaseBuilder(
+                    context.applicationContext,
+                    WaferDatabase::class.java,
+                    "wafer_finance_db"
+                )
+                .fallbackToDestructiveMigration()
+                .build()
+                INSTANCE = instance
+                instance
             }
         }
     }

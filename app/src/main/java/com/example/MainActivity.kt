@@ -1,7 +1,9 @@
 package com.example
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,7 +14,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.ui.screens.WaferMainApp
 import com.example.ui.theme.WaferTheme
@@ -21,24 +22,24 @@ import com.example.utils.GoogleAuthManager
 import kotlinx.coroutines.launch
 
 class MainActivity : FragmentActivity() {
+
     private val mainViewModel: MainViewModel by viewModels()
-    private var googleAuthManager: GoogleAuthManager? = null
+    private lateinit var googleAuthManager: GoogleAuthManager
+
     private var onSignInResult: ((Result<String>) -> Unit)? = null
 
     private val googleSignInLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         lifecycleScope.launch {
-            try {
-                if (result.data != null && googleAuthManager != null) {
-                    val res = googleAuthManager!!.handleSignInResult(result.data)
-                    onSignInResult?.invoke(res)
-                } else {
-                    val cancelMsg = "إلغاء تسجيل الدخول"
-                    onSignInResult?.invoke(Result.failure(Exception(cancelMsg)))
-                }
-            } catch (e: Exception) {
-                onSignInResult?.invoke(Result.failure(e))
+            if (result.data != null) {
+                val res = googleAuthManager.handleSignInResult(result.data)
+                onSignInResult?.invoke(res)
+            } else {
+                val cancelMsg = "لم يتم اختيار حساب Google (resultCode=${result.resultCode})"
+                onSignInResult?.invoke(
+                    Result.failure(Exception(cancelMsg))
+                )
             }
         }
     }
@@ -47,11 +48,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        try {
-            googleAuthManager = GoogleAuthManager(this)
-        } catch (_: Exception) {
-            // تجاهل الخطأ في حال عدم دعم الخدمات
-        }
+        googleAuthManager = GoogleAuthManager(this)
 
         setContent {
             val settingsState by mainViewModel.settingsState.collectAsState()
@@ -63,11 +60,11 @@ class MainActivity : FragmentActivity() {
                 else -> isDarkSystem
             }
             val themeAccentHex = settingsState?.accentColorHex ?: "#10B981"
-            
-            val firebaseUserEmail = try { googleAuthManager?.getCurrentUserEmail() } catch (_: Exception) { null }
+
+            val firebaseUserEmail = googleAuthManager.getCurrentUserEmail()
             val savedEmail = settingsState?.userEmail?.takeIf { it.isNotBlank() }
             var loggedInUserEmail by remember(firebaseUserEmail, savedEmail) {
-                mutableStateOf(firebaseUserEmail ?: savedEmail ?: "guest@wafer.local")
+                mutableStateOf(firebaseUserEmail ?: savedEmail)
             }
 
             WaferTheme(
@@ -78,26 +75,44 @@ class MainActivity : FragmentActivity() {
                     viewModel = mainViewModel,
                     userEmail = loggedInUserEmail,
                     onGoogleSignInClick = {
-                        if (googleAuthManager != null) {
+                        if (loggedInUserEmail != null) {
+                            googleAuthManager.signOut()
+                            mainViewModel.updateUserEmail(null)
+                            loggedInUserEmail = null
+                            Toast.makeText(this, "تم تسجيل الخروج بنجاح", Toast.LENGTH_SHORT).show()
+                        } else {
                             onSignInResult = { result ->
                                 result.onSuccess { email ->
                                     loggedInUserEmail = email
                                     mainViewModel.updateUserEmail(email)
                                     mainViewModel.syncDataToFirestore()
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        "تم تسجيل الدخول بنجاح: $email",
+                                        Toast.LENGTH_LONG
+                                    ).show()
                                 }.onFailure { error ->
-                                    Toast.makeText(this@MainActivity, error.localizedMessage ?: "خطأ في تسجيل الدخول", Toast.LENGTH_SHORT).show()
+                                    val errorMsg = error.localizedMessage ?: "فشل تسجيل الدخول بـ Google"
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        errorMsg,
+                                        Toast.LENGTH_LONG
+                                    ).show()
                                 }
                             }
+
                             lifecycleScope.launch {
                                 try {
-                                    val signInIntent = googleAuthManager!!.getSignInIntent()
+                                    val signInIntent = googleAuthManager.getSignInIntent()
                                     googleSignInLauncher.launch(signInIntent)
                                 } catch (e: Exception) {
-                                    Toast.makeText(this@MainActivity, "يتعذر تشغيل تسجيل الدخول حالياً", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        e.localizedMessage ?: "حدث خطأ أثناء فتح قائمة الحسابات",
+                                        Toast.LENGTH_LONG
+                                    ).show()
                                 }
                             }
-                        } else {
-                            Toast.makeText(this, "وضع الزائر مفعل", Toast.LENGTH_SHORT).show()
                         }
                     }
                 )
