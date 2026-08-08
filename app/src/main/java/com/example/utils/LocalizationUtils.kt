@@ -567,7 +567,31 @@ object LocalizationUtils {
         "curr_label_egp" to mapOf("ar" to "ج.م - جنيه مصري", "en" to "EGP - Egyptian Pound", "fr" to "EGP - Livre égyptienne", "es" to "EGP - Libra egipcia"),
         "curr_label_qar" to mapOf("ar" to "ر.ق - ريال قطري", "en" to "QAR - Qatari Riyal", "fr" to "QAR - Riyal qatari", "es" to "QAR - Riyal qatarí"),
         "curr_label_bhd" to mapOf("ar" to "د.ب - دينار بحريني", "en" to "BHD - Bahraini Dinar", "fr" to "BHD - Dinar bahreïni", "es" to "BHD - Dinar bahreiní"),
-        "curr_label_omr" to mapOf("ar" to "ر.ع - ريال عماني", "en" to "OMR - Omani Rial", "fr" to "OMR - Rial omanais", "es" to "OMR - Rial omaní")
+        "curr_label_omr" to mapOf("ar" to "ر.ع - ريال عماني", "en" to "OMR - Omani Rial", "fr" to "OMR - Rial omanais", "es" to "OMR - Rial omaní"),
+
+        // Additional Refactored Strings & Dialog Keys
+        "optional_label" to mapOf("ar" to "(اختياري)", "en" to "(Optional)", "fr" to "(Optionnel)", "es" to "(Opcional)"),
+        "notes_optional" to mapOf("ar" to "الملاحظات (اختياري)", "en" to "Notes (Optional)", "fr" to "Notes (Optionnel)", "es" to "Notas (Opcional)"),
+        "categories_name" to mapOf("ar" to "اسم الفئة", "en" to "Category Name", "fr" to "Nom de la catégorie", "es" to "Nombre de la categoría"),
+        "categories_unrestricted_placeholder" to mapOf("ar" to "0.0 (مفتوح / غير محدد)", "en" to "0.0 (Unlimited / Unset)", "fr" to "0.0 (Illimité / Non défini)", "es" to "0.0 (Ilimitado / Sin definir)"),
+        "payment_sms_bank" to mapOf("ar" to "رسالة بنكية", "en" to "Bank SMS", "fr" to "SMS Banque", "es" to "SMS Banco"),
+        "tx_placeholder" to mapOf("ar" to "مثال: حليب، بنزين، فاتورة الكهرباء...", "en" to "e.g., Milk, Fuel, Electricity bill...", "fr" to "ex. Lait, Carburant, Facture d'électricité...", "es" to "ej., Leche, Gasolina, Factura de luz..."),
+        "tx_untitled" to mapOf("ar" to "معاملة بدون عنوان", "en" to "Untitled Transaction", "fr" to "Transaction sans titre", "es" to "Transacción sin título"),
+        "cloud_sync_title" to mapOf("ar" to "المزامنة السحابية (Cloud Sync)", "en" to "Cloud Sync", "fr" to "Synchronisation Cloud", "es" to "Sincronización en la Nube"),
+        "cloud_sync_guest_subtitle" to mapOf("ar" to "غير مفعلة لوضع الضيف - سجل دخولك بالضغط هنا", "en" to "Disabled for Guest Mode - Sign in here", "fr" to "Désactivé en Mode Invité - Connectez-vous ici", "es" to "Desactivado en Modo Invitado - Inicie sesión aquí"),
+        "cloud_sync_auto_subtitle" to mapOf("ar" to "تزامن تلقائي مع حسابك في جوجل", "en" to "Auto-sync with your Google account", "fr" to "Synchronisation automatique avec Google", "es" to "Sincronización automática con tu cuenta de Google"),
+        "sync_now_btn" to mapOf("ar" to "مزامنة الآن", "en" to "Sync Now", "fr" to "Synchroniser", "es" to "Sincronizar Ahora"),
+        "about_app_desc" to mapOf("ar" to "تطبيق وَفِّر لإدارة المصاريف والميزانية الشخصية الذكية", "en" to "Wafer app for smart personal budget and expense management", "fr" to "Application Wafer pour la gestion intelligente du budget personnel", "es" to "Aplicación Wafer para la gestión inteligente del presupuesto personal"),
+        "salary_payday_label" to mapOf("ar" to "يوم نزول الراتب في الشهر", "en" to "Monthly Payday Date", "fr" to "Jour de paie du mois", "es" to "Día de pago del mes"),
+        "clear_data_btn" to mapOf("ar" to "مسح كافة البيانات وإعادة الضبط", "en" to "Clear All Data & Reset", "fr" to "Effacer Toutes les Données", "es" to "Borrar Todos los Datos"),
+        "clear_data_dialog_title" to mapOf("ar" to "تأكيد مسح كافة البيانات ⚠️", "en" to "Confirm Data Reset ⚠️", "fr" to "Confirmer la Réinitialisation ⚠️", "es" to "Confirmar Restablecimiento ⚠️"),
+        "clear_data_dialog_desc" to mapOf("ar" to "هل أنت تأكد من رغبتك في مسح جميع البيانات المحلية وتصفير التطبيق؟ لن تتمكن من استعادتها إلا من نسخة احتياطية.", "en" to "Are you sure you want to clear all local data and reset the app? You won't be able to restore it without a backup.", "fr" to "Êtes-vous sûr de vouloir effacer toutes les données locales ? Récupération possible uniquement via sauvegarde.", "es" to "¿Está seguro de que desea borrar todos los datos locales? Solo podrá restaurarlos con una copia de seguridad."),
+        "clear_data_confirm_btn" to mapOf("ar" to "نعم، امسح كل شيء", "en" to "Yes, Clear Everything", "fr" to "Oui, Tout Effacer", "es" to "Sí, Borrar Todo"),
+        "goals_overall_progress" to mapOf("ar" to "إجمالي التقدم في جميع الأهداف", "en" to "Overall Progress Across Goals", "fr" to "Progrès Global sur les Objectifs", "es" to "Progreso General en los Objetivos"),
+        "goals_empty_title" to mapOf("ar" to "لم تقم بإنشاء أي هدف ادخاري بعد.", "en" to "You haven't created any savings goals yet.", "fr" to "Vous n'avez pas encore créé d'objectif d'épargne.", "es" to "Aún no has creado ningún objetivo de ahorro."),
+        "goals_empty_subtitle" to mapOf("ar" to "حدد هدفاً مالياً (مثل: دفعة أولى لمنزل، شراء سيارة، صندوق طوارئ) لمتابعة تقدمك بسهولة.", "en" to "Set a financial goal (e.g. house deposit, new car, emergency fund) to easily track your progress.", "fr" to "Définissez un objectif financier (ex. apport maison, voiture, fonds d'urgence) pour suivre vos progrès.", "es" to "Establece un objetivo financiero (ej. enganche de casa, auto nuevo, fondo de emergencia) para rastrear tu progreso."),
+        "goals_completed_badge" to mapOf("ar" to "مكتمل", "en" to "Completed", "fr" to "Terminé", "es" to "Completado"),
+        "goals_target_date" to mapOf("ar" to "الموعد المستهدف", "en" to "Target Date", "fr" to "Date Cible", "es" to "Fecha Objetivo")
     )
 
     fun getString(key: String, lang: String): String {

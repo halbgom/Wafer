@@ -14,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -359,19 +360,20 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "المزامنة السحابية (Cloud Sync)",
+                                text = getString("cloud_sync_title"),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = if (isGuestMode || userEmail.isNullOrBlank())
-                                    "غير مفعلة لوضع الضيف - سجل دخولك بالضغط هنا"
+                                    getString("cloud_sync_guest_subtitle")
                                 else
-                                    "تزامن تلقائي مع حسابك في جوجل",
+                                    getString("cloud_sync_auto_subtitle"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                        Spacer(modifier = Modifier.width(6.dp))
                         Button(
                             onClick = {
                                 if (isGuestMode || userEmail.isNullOrBlank()) {
@@ -382,7 +384,7 @@ fun SettingsScreen(
                             },
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("مزامنة الآن")
+                            Text(getString("sync_now_btn"), maxLines = 1)
                         }
                     }
                 }
@@ -1228,7 +1230,7 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.height(10.dp))
 
                         Text(
-                            text = "يوم نزول الراتب في الشهر: $selectedPayday",
+                            text = "${getString("salary_payday_label")}: $selectedPayday",
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Medium
                         )
@@ -1249,10 +1251,10 @@ fun SettingsScreen(
                                 onUpdateSalary(amount, currentCurrencyCode, selectedPayday)
                                 Toast.makeText(context, getString("salary_save_success"), Toast.LENGTH_SHORT).show()
                             },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text(getString("salary_save_btn"))
+                            Text(getString("salary_save_btn"), maxLines = 1)
                         }
                     }
                 }
@@ -1273,7 +1275,7 @@ fun SettingsScreen(
                         )
 
                         Text(
-                            text = "تطبيق وَفِّر لإدارة المصاريف والميزانية الشخصية الذكية",
+                            text = getString("about_app_desc"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1281,7 +1283,7 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.height(6.dp))
 
                         Text(
-                            text = "تم تطويره بـ❤️ من حمزة السردي 🇯🇴",
+                            text = getString("developer_credit"),
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.primary
@@ -1291,7 +1293,7 @@ fun SettingsScreen(
 
                         OutlinedButton(
                             onClick = { showClearConfirmDialog = true },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.outlinedButtonColors(
                                 contentColor = MaterialTheme.colorScheme.error
@@ -1299,7 +1301,7 @@ fun SettingsScreen(
                         ) {
                             Icon(imageVector = Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("مسح كافة البيانات وإعادة الضبط")
+                            Text(getString("clear_data_btn"), maxLines = 1)
                         }
                     }
                 }
@@ -1355,9 +1357,9 @@ fun SettingsScreen(
     if (showClearConfirmDialog) {
         AlertDialog(
             onDismissRequest = { showClearConfirmDialog = false },
-            title = { Text("تأكيد مسح كافة البيانات ⚠️") },
+            title = { Text(getString("clear_data_dialog_title")) },
             text = {
-                Text("هل أنت تأكد من رغبتك في مسح جميع البيانات المحلية وتصفير التطبيق؟ لن تتمكن من استعادتها إلا من نسخة احتياطية.")
+                Text(getString("clear_data_dialog_desc"))
             },
             confirmButton = {
                 Button(
@@ -1369,12 +1371,12 @@ fun SettingsScreen(
                         containerColor = MaterialTheme.colorScheme.error
                     )
                 ) {
-                    Text("نعم، امسح كل شيء")
+                    Text(getString("clear_data_confirm_btn"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showClearConfirmDialog = false }) {
-                    Text(getString("cancel"))
+                    Text(getString("dashboard_cancel"))
                 }
             }
         )

@@ -8,7 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4.2.2
@@ -19,13 +18,13 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Gradle
+      - name: Setup Gradle (Enable Caching)
         uses: gradle/actions/setup-gradle@v4
         with:
-          cache-disabled: true
+          cache-disabled: false
 
-      - name: Build Debug APK
-        run: gradle assembleDebug
+      - name: Build Debug APK (Fast Parallel Build)
+        run: ./gradlew assembleDebug --build-cache --parallel --no-daemon
 
       - name: Sign APK with Default Debug Key
         run: |

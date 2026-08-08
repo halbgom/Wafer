@@ -85,7 +85,7 @@ fun AddTransactionDialog(
                         }
                     },
                     label = { Text(getString("dashboard_tx_name")) },
-                    placeholder = { Text("مثال: حليب، بنزين، فاتورة الكهرباء...") },
+                    placeholder = { Text(getString("tx_placeholder")) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp)
@@ -144,12 +144,12 @@ fun AddTransactionDialog(
                 Text(text = "${getString("dashboard_tx_payment_method")}:", style = MaterialTheme.typography.bodySmall)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     PaymentMethod.values().forEach { method ->
                         val isSelected = selectedMethod == method
                         val label = when (method) {
-                            PaymentMethod.SMS_BANK -> "رسالة بنكية"
+                            PaymentMethod.SMS_BANK -> getString("payment_sms_bank")
                             PaymentMethod.CASH -> getString("dashboard_tx_cash")
                             PaymentMethod.CREDIT_CARD -> getString("dashboard_tx_card")
                             PaymentMethod.BANK_TRANSFER -> getString("dashboard_tx_transfer")
@@ -158,14 +158,19 @@ fun AddTransactionDialog(
                             onClick = { selectedMethod = method },
                             shape = RoundedCornerShape(12.dp),
                             color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier.padding(2.dp)
+                            modifier = Modifier.weight(1f)
                         ) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
-                            )
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
+                            ) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                    maxLines = 1
+                                )
+                            }
                         }
                     }
                 }
@@ -175,7 +180,7 @@ fun AddTransactionDialog(
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = { Text("الملاحظات (اختياري)") },
+                    label = { Text(getString("notes_optional")) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
                 )
@@ -193,7 +198,7 @@ fun AddTransactionDialog(
                     Button(
                         onClick = {
                             val amount = amountText.toDoubleOrNull() ?: 0.0
-                            val finalTitle = FoodEmojiUtils.attachEmojiIfMatched(title.ifBlank { "معاملة بدون عنوان" })
+                            val finalTitle = FoodEmojiUtils.attachEmojiIfMatched(title.ifBlank { getString("tx_untitled") })
                             onConfirm(finalTitle, amount, selectedCatId, selectedType, selectedMethod, notes)
                         }
                     ) {

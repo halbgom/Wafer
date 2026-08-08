@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -120,7 +121,7 @@ fun SavingsGoalsScreen(
 
             item {
                 Text(
-                    text = "الأهداف المالية وحصالة الادخار",
+                    text = getString("goals_title"),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -145,7 +146,7 @@ fun SavingsGoalsScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "إجمالي التقدم في جميع الأهداف",
+                                text = getString("goals_overall_progress"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -159,13 +160,13 @@ fun SavingsGoalsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "الموفر حالياً: ${String.format("%.1f", totalSavingsCollected)} $currencySymbol",
+                                text = "${getString("goals_current")}: ${String.format("%.1f", totalSavingsCollected)} $currencySymbol",
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
-                                text = "من أصل: ${String.format("%.1f", totalSavingsNeeded)} $currencySymbol ($overallSavingsPercentage%)",
+                                text = "${getString("goals_target")}: ${String.format("%.1f", totalSavingsNeeded)} $currencySymbol ($overallSavingsPercentage%)",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
@@ -208,13 +209,13 @@ fun SavingsGoalsScreen(
                             )
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
-                                text = "لم تقم بإنشاء أي هدف ادخاري بعد.",
+                                text = getString("goals_empty_title"),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "حدد هدفاً مالياً (مثل: دفعة أولى لمنزل، شراء سيارة، صندوق طوارئ) لمتابعة تقدمك بسهولة.",
+                                text = getString("goals_empty_subtitle"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -279,14 +280,14 @@ fun SavingsGoalsScreen(
                                             Spacer(modifier = Modifier.width(6.dp))
                                             Icon(
                                                 imageVector = Icons.Default.CheckCircle,
-                                                contentDescription = "مكتمل",
+                                                contentDescription = getString("goals_completed_badge"),
                                                 tint = Color(0xFF10B981),
                                                 modifier = Modifier.size(18.dp)
                                             )
                                         }
                                     }
                                     Text(
-                                        text = "الموعد المستهدف: ${dateFormat.format(Date(goal.targetDateEpochMs))}",
+                                        text = "${getString("goals_target_date")}: ${dateFormat.format(Date(goal.targetDateEpochMs))}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -295,7 +296,7 @@ fun SavingsGoalsScreen(
                                 IconButton(onClick = { onDeleteGoal(goal) }) {
                                     Icon(
                                         imageVector = Icons.Default.Delete,
-                                        contentDescription = "حذف الهدف",
+                                        contentDescription = getString("dashboard_cancel"),
                                         tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
                                     )
                                 }
@@ -355,17 +356,24 @@ fun SavingsGoalsScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = if (isCompleted) "🎉 ${getString("goals_title")}" else "${getString("goals_current")}: ${String.format("%.1f", remaining)} $currencySymbol ($percentage%)",
+                                    text = if (isCompleted) "🎉 ${getString("goals_completed_badge")}" else "${getString("goals_current")}: ${String.format("%.1f", remaining)} $currencySymbol ($percentage%)",
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = if (isCompleted) Color(0xFF10B981) else MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = if (isCompleted) Color(0xFF10B981) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.weight(1f, fill = false)
                                 )
+
+                                Spacer(modifier = Modifier.width(8.dp))
 
                                 Button(
                                     onClick = { selectedGoalForDeposit = goal },
-                                    shape = RoundedCornerShape(12.dp)
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.defaultMinSize(minHeight = 44.dp)
                                 ) {
-                                    Text(getString("goals_deposit"))
+                                    Text(
+                                        text = getString("goals_deposit"),
+                                        maxLines = 1
+                                    )
                                 }
                             }
                         }

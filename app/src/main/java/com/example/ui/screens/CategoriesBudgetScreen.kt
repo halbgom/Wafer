@@ -417,7 +417,7 @@ fun AddCategoryDialog(
                 OutlinedTextField(
                     value = nameAr,
                     onValueChange = { nameAr = it },
-                    label = { Text(getString("categories_name_ar")) },
+                    label = { Text(getString("categories_name")) },
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -426,8 +426,8 @@ fun AddCategoryDialog(
                 OutlinedTextField(
                     value = limitText,
                     onValueChange = { limitText = it },
-                    label = { Text("${getString("categories_budget_limit")} ($currencySymbol) - اختياري") },
-                    placeholder = { Text("0.0 (مفتوح / غير محدد)") },
+                    label = { Text("${getString("categories_budget_limit")} ($currencySymbol) - ${getString("optional_label")}") },
+                    placeholder = { Text(getString("categories_unrestricted_placeholder")) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -538,8 +538,8 @@ fun EditCategoryBudgetDialog(
                 OutlinedTextField(
                     value = limitText,
                     onValueChange = { limitText = it },
-                    label = { Text("${getString("categories_budget_limit")} ($currencySymbol) - اختياري") },
-                    placeholder = { Text("0.0 (مفتوح / غير محدد)") },
+                    label = { Text("${getString("categories_budget_limit")} ($currencySymbol) - ${getString("optional_label")}") },
+                    placeholder = { Text(getString("categories_unrestricted_placeholder")) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
                 )
