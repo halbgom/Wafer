@@ -1,6 +1,8 @@
 package com.example.data.remote
 
 import com.example.data.local.entities.CategoryEntity
+import com.example.data.local.entities.DebtEntity
+import com.example.data.local.entities.RecurringExpenseEntity
 import com.example.data.local.entities.SalaryEntity
 import com.example.data.local.entities.SavingsGoalEntity
 import com.example.data.local.entities.TransactionEntity
@@ -74,24 +76,57 @@ object FirestoreSyncManager {
         }
     }
 
+    suspend fun uploadDebt(userId: String, debt: DebtEntity) = withContext(Dispatchers.IO) {
+        val fs = firestore ?: return@withContext
+        try {
+            fs.collection("users")
+                .document(userId)
+                .collection("debts")
+                .document(debt.id.toString())
+                .set(debt)
+                .await()
+        } catch (_: Exception) {
+            // Silently handle offline/error state
+        }
+    }
+
+    suspend fun uploadRecurringExpense(userId: String, recurring: RecurringExpenseEntity) = withContext(Dispatchers.IO) {
+        val fs = firestore ?: return@withContext
+        try {
+            fs.collection("users")
+                .document(userId)
+                .collection("recurring")
+                .document(recurring.id.toString())
+                .set(recurring)
+                .await()
+        } catch (_: Exception) {
+            // Silently handle offline/error state
+        }
+    }
+
     suspend fun syncAllLocalToCloud(
         userId: String,
         salary: SalaryEntity?,
         categories: List<CategoryEntity>,
         transactions: List<TransactionEntity>,
-        goals: List<SavingsGoalEntity>
+        goals: List<SavingsGoalEntity>,
+        debts: List<DebtEntity> = emptyList(),
+        recurring: List<RecurringExpenseEntity> = emptyList()
     ) = withContext(Dispatchers.IO) {
         if (salary != null) uploadSalary(userId, salary)
         categories.forEach { uploadCategory(userId, it) }
         transactions.forEach { uploadTransaction(userId, it) }
         goals.forEach { uploadSavingsGoal(userId, it) }
+        debts.forEach { uploadDebt(userId, it) }
+        recurring.forEach { uploadRecurringExpense(userId, it) }
     }
 
     suspend fun downloadCloudToLocal(
         userId: String,
         repository: com.example.data.repository.WaferRepository
-    ) = withContext(Dispatchers.IO) {
-        val fs = firestore ?: return@withContext
+    ): Boolean = withContext(Dispatchers.IO) {
+        val fs = firestore ?: return@withContext false
+        var itemCount = 0
         try {
             val userRef = fs.collection("users").document(userId)
 
@@ -101,6 +136,7 @@ object FirestoreSyncManager {
                 val salary = salaryDoc.toObject(SalaryEntity::class.java)
                 if (salary != null) {
                     repository.saveSalary(salary)
+                    itemCount++
                 }
             }
 
@@ -110,6 +146,7 @@ object FirestoreSyncManager {
                 val cat = doc.toObject(CategoryEntity::class.java)
                 if (cat != null) {
                     repository.addCategory(cat)
+                    itemCount++
                 }
             }
 
@@ -119,6 +156,7 @@ object FirestoreSyncManager {
                 val tx = doc.toObject(TransactionEntity::class.java)
                 if (tx != null) {
                     repository.addTransaction(tx)
+                    itemCount++
                 }
             }
 
@@ -128,10 +166,33 @@ object FirestoreSyncManager {
                 val goal = doc.toObject(SavingsGoalEntity::class.java)
                 if (goal != null) {
                     repository.addSavingsGoal(goal)
+                    itemCount++
                 }
             }
+
+            // 5. Download Debts
+            val debtDocs = userRef.collection("debts").get().await()
+            for (doc in debtDocs.documents) {
+                val debt = doc.toObject(DebtEntity::class.java)
+                if (debt != null) {
+                    repository.addDebt(debt)
+                    itemCount++
+                }
+            }
+
+            // 6. Download Recurring Expenses
+            val recurringDocs = userRef.collection("recurring").get().await()
+            for (doc in recurringDocs.documents) {
+                val rec = doc.toObject(RecurringExpenseEntity::class.java)
+                if (rec != null) {
+                    repository.addRecurringExpense(rec)
+                    itemCount++
+                }
+            }
+
+            return@withContext (itemCount > 0)
         } catch (_: Exception) {
-            // Silently handle error or offline
+            return@withContext false
         }
     }
 }

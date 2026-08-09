@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -80,6 +81,12 @@ class MainActivity : FragmentActivity() {
                     mutableStateOf(firebaseUserEmail ?: savedEmail)
                 }
 
+                LaunchedEffect(Unit) {
+                    if (loggedInUserEmail != null) {
+                        mainViewModel.autoSyncOnLaunch()
+                    }
+                }
+
                 WaferTheme(
                     darkTheme = useDarkMode,
                     accentColorHex = themeAccentHex
@@ -104,7 +111,10 @@ class MainActivity : FragmentActivity() {
                                     result.onSuccess { email ->
                                         loggedInUserEmail = email
                                         mainViewModel.updateUserEmail(email)
-                                        mainViewModel.syncDataToFirestore()
+                                        val uid = try {
+                                            com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
+                                        } catch (_: Exception) { null }
+                                        mainViewModel.syncOnNewSignIn(uid)
                                         Toast.makeText(
                                             this@MainActivity,
                                             "تم تسجيل الدخول بنجاح: $email",

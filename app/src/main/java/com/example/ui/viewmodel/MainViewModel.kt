@@ -308,12 +308,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val userMessage: StateFlow<String?> = _userMessage.asStateFlow()
 
     init {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.initializeDefaultDataIfEmpty()
             val currentSettings = repository.appSettings.first()
             if (currentSettings?.isBiometricEnabled == true) {
                 _isUnlocked.value = false
             }
+            autoSyncOnLaunch()
         }
     }
 
@@ -590,6 +591,53 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun autoSyncOnLaunch() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val currentUser = try {
+                com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+            } catch (_: Exception) {
+                null
+            }
+            if (currentUser != null) {
+                val restored = com.example.data.remote.FirestoreSyncManager.downloadCloudToLocal(
+                    userId = currentUser.uid,
+                    repository = repository
+                )
+                if (restored) {
+                    _userMessage.value = "cloud_sync_restored_success"
+                }
+            }
+        }
+    }
+
+    fun syncOnNewSignIn(userId: String? = null) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val uid = userId ?: try {
+                com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
+            } catch (_: Exception) {
+                null
+            }
+            if (uid != null) {
+                // 1. Download previous user cloud data first if available
+                com.example.data.remote.FirestoreSyncManager.downloadCloudToLocal(
+                    userId = uid,
+                    repository = repository
+                )
+                // 2. Sync/upload local data to cloud
+                com.example.data.remote.FirestoreSyncManager.syncAllLocalToCloud(
+                    userId = uid,
+                    salary = salaryState.value,
+                    categories = categoriesState.value,
+                    transactions = transactionsState.value,
+                    goals = goalsState.value,
+                    debts = debtsState.value,
+                    recurring = recurringState.value
+                )
+                _userMessage.value = "cloud_sync_restored_success"
+            }
+        }
+    }
+
     fun syncDataToFirestore() {
         viewModelScope.launch(Dispatchers.IO) {
             val currentUser = try {
@@ -598,14 +646,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 null
             }
             if (currentUser != null) {
+                com.example.data.remote.FirestoreSyncManager.downloadCloudToLocal(
+                    userId = currentUser.uid,
+                    repository = repository
+                )
                 com.example.data.remote.FirestoreSyncManager.syncAllLocalToCloud(
                     userId = currentUser.uid,
                     salary = salaryState.value,
                     categories = categoriesState.value,
                     transactions = transactionsState.value,
-                    goals = goalsState.value
+                    goals = goalsState.value,
+                    debts = debtsState.value,
+                    recurring = recurringState.value
                 )
-                _userMessage.value = "تمت المزامنة مع الحساب السحابي بنجاح"
+                _userMessage.value = "cloud_sync_restored_success"
             } else {
                 _userMessage.value = "يرجى تسجيل الدخول أولاً لتفعيل المزامنة"
             }
@@ -615,7 +669,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun downloadCloudDataForUser(userId: String) {
         viewModelScope.launch(Dispatchers.IO) {
             com.example.data.remote.FirestoreSyncManager.downloadCloudToLocal(userId, repository)
-            _userMessage.value = "تمت استعادة كافة البيانات من السحابة بنجاح"
+            _userMessage.value = "cloud_sync_restored_success"
         }
     }
 
