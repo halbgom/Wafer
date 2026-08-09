@@ -66,9 +66,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.example.data.local.entities.CategoryEntity
+import com.example.data.local.entities.SalaryEntity
 import com.example.data.local.entities.TransactionEntity
 import com.example.data.local.entities.TransactionType
 import com.example.utils.LocalizationUtils
+import com.example.utils.SalaryCycleUtils
 
 val presetCategoryEmojis = listOf(
     "🍔", "🏠", "🚗", "🛒", "⚡", "💊", "🎓", "🎮", 
@@ -82,6 +84,7 @@ fun CategoriesBudgetScreen(
     transactions: List<TransactionEntity>,
     currencySymbol: String,
     currentLanguage: String = "ar",
+    salarySetting: SalaryEntity? = null,
     onAddCategory: (String, String, String, String, String, Double) -> Unit,
     onUpdateBudgetLimit: (CategoryEntity, Double) -> Unit,
     onDeleteCategory: (CategoryEntity) -> Unit
@@ -90,8 +93,22 @@ fun CategoriesBudgetScreen(
     var showAddCategoryDialog by remember { mutableStateOf(false) }
     var selectedCategoryForEdit by remember { mutableStateOf<CategoryEntity?>(null) }
 
-    val expenseTx by remember(transactions) {
-        derivedStateOf { transactions.filter { it.type == TransactionType.EXPENSE && (!it.isSmsAutoImported || it.isConfirmed) } }
+    val currentCycle by remember(salarySetting) {
+        derivedStateOf {
+            SalaryCycleUtils.getSalaryCycle(payday = salarySetting?.paydayOfMonth ?: 27)
+        }
+    }
+
+    val expenseTx by remember(transactions, salarySetting) {
+        derivedStateOf {
+            val cycle = currentCycle
+            transactions.filter { tx ->
+                tx.type == TransactionType.EXPENSE &&
+                (!tx.isSmsAutoImported || tx.isConfirmed) &&
+                tx.dateEpochMs >= cycle.startDateMs &&
+                tx.dateEpochMs <= cycle.endDateMs
+            }
+        }
     }
     val categorySpentMap by remember(expenseTx) {
         derivedStateOf {

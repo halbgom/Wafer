@@ -166,6 +166,7 @@ fun AnalyticsScreen(
             1 -> CategoriesBudgetScreen(
                 categories = categories,
                 transactions = transactions,
+                salarySetting = salarySetting,
                 currencySymbol = currencySymbol,
                 currentLanguage = currentLanguage,
                 onAddCategory = onAddCategory,
@@ -224,8 +225,21 @@ private fun AnalyticsChartsContent(
 
     val monthlySalary = salarySetting?.monthlySalary ?: 10000.0
 
-    val confirmedTx by remember(transactions) {
-        derivedStateOf { transactions.filter { !it.isSmsAutoImported || it.isConfirmed } }
+    val currentCycle by remember(salarySetting) {
+        derivedStateOf {
+            com.example.utils.SalaryCycleUtils.getSalaryCycle(payday = salarySetting?.paydayOfMonth ?: 27)
+        }
+    }
+
+    val confirmedTx by remember(transactions, salarySetting) {
+        derivedStateOf {
+            val cycle = currentCycle
+            transactions.filter { tx ->
+                (!tx.isSmsAutoImported || tx.isConfirmed) &&
+                tx.dateEpochMs >= cycle.startDateMs &&
+                tx.dateEpochMs <= cycle.endDateMs
+            }
+        }
     }
     val expenseTx by remember(confirmedTx) {
         derivedStateOf { confirmedTx.filter { it.type == TransactionType.EXPENSE } }
