@@ -619,7 +619,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             if (uid != null) {
                 // 1. Download previous user cloud data first if available
-                com.example.data.remote.FirestoreSyncManager.downloadCloudToLocal(
+                val restored = com.example.data.remote.FirestoreSyncManager.downloadCloudToLocal(
                     userId = uid,
                     repository = repository
                 )
@@ -633,7 +633,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     debts = debtsState.value,
                     recurring = recurringState.value
                 )
-                _userMessage.value = "cloud_sync_restored_success"
+                if (restored) {
+                    _userMessage.value = "cloud_sync_restored_success"
+                }
             }
         }
     }
@@ -646,7 +648,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 null
             }
             if (currentUser != null) {
-                com.example.data.remote.FirestoreSyncManager.downloadCloudToLocal(
+                val restored = com.example.data.remote.FirestoreSyncManager.downloadCloudToLocal(
                     userId = currentUser.uid,
                     repository = repository
                 )
@@ -659,7 +661,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     debts = debtsState.value,
                     recurring = recurringState.value
                 )
-                _userMessage.value = "cloud_sync_restored_success"
+                if (restored) {
+                    _userMessage.value = "cloud_sync_restored_success"
+                } else {
+                    _userMessage.value = "تمت المزامنة مع الحساب السحابي بنجاح"
+                }
             } else {
                 _userMessage.value = "يرجى تسجيل الدخول أولاً لتفعيل المزامنة"
             }
@@ -668,8 +674,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun downloadCloudDataForUser(userId: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            com.example.data.remote.FirestoreSyncManager.downloadCloudToLocal(userId, repository)
-            _userMessage.value = "cloud_sync_restored_success"
+            val restored = com.example.data.remote.FirestoreSyncManager.downloadCloudToLocal(userId, repository)
+            if (restored) {
+                _userMessage.value = "cloud_sync_restored_success"
+            }
         }
     }
 

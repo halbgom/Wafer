@@ -2,10 +2,13 @@ package com.example.data.remote
 
 import com.example.data.local.entities.CategoryEntity
 import com.example.data.local.entities.DebtEntity
+import com.example.data.local.entities.PaymentMethod
 import com.example.data.local.entities.RecurringExpenseEntity
 import com.example.data.local.entities.SalaryEntity
 import com.example.data.local.entities.SavingsGoalEntity
 import com.example.data.local.entities.TransactionEntity
+import com.example.data.local.entities.TransactionType
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
@@ -20,14 +23,41 @@ object FirestoreSyncManager {
             null
         }
 
+    private fun DocumentSnapshot.getDoubleVal(field: String): Double {
+        return (get(field) as? Number)?.toDouble() ?: 0.0
+    }
+
+    private fun DocumentSnapshot.getLongVal(field: String, default: Long = 0L): Long {
+        return (get(field) as? Number)?.toLong() ?: default
+    }
+
+    private fun DocumentSnapshot.getIntVal(field: String, default: Int = 0): Int {
+        return (get(field) as? Number)?.toInt() ?: default
+    }
+
     suspend fun uploadTransaction(userId: String, transaction: TransactionEntity) = withContext(Dispatchers.IO) {
         val fs = firestore ?: return@withContext
+        val docId = if (transaction.id != 0L) transaction.id.toString() else System.currentTimeMillis().toString()
+        val data = mapOf(
+            "id" to transaction.id,
+            "title" to transaction.title,
+            "amount" to transaction.amount,
+            "categoryId" to transaction.categoryId,
+            "dateEpochMs" to transaction.dateEpochMs,
+            "type" to transaction.type.name,
+            "paymentMethod" to transaction.paymentMethod.name,
+            "notes" to transaction.notes,
+            "isRecurring" to transaction.isRecurring,
+            "isGooglePayImported" to transaction.isGooglePayImported,
+            "isSmsAutoImported" to transaction.isSmsAutoImported,
+            "isConfirmed" to transaction.isConfirmed
+        )
         try {
             fs.collection("users")
                 .document(userId)
                 .collection("transactions")
-                .document(transaction.id.toString())
-                .set(transaction)
+                .document(docId)
+                .set(data)
                 .await()
         } catch (_: Exception) {
             // Silently handle offline/error state
@@ -36,12 +66,19 @@ object FirestoreSyncManager {
 
     suspend fun uploadSalary(userId: String, salary: SalaryEntity) = withContext(Dispatchers.IO) {
         val fs = firestore ?: return@withContext
+        val data = mapOf(
+            "id" to salary.id,
+            "monthlySalary" to salary.monthlySalary,
+            "currencySymbol" to salary.currencySymbol,
+            "paydayOfMonth" to salary.paydayOfMonth,
+            "monthYearKey" to salary.monthYearKey
+        )
         try {
             fs.collection("users")
                 .document(userId)
                 .collection("settings")
                 .document("salary")
-                .set(salary)
+                .set(data)
                 .await()
         } catch (_: Exception) {
             // Silently handle offline/error state
@@ -50,12 +87,23 @@ object FirestoreSyncManager {
 
     suspend fun uploadCategory(userId: String, category: CategoryEntity) = withContext(Dispatchers.IO) {
         val fs = firestore ?: return@withContext
+        val docId = if (category.id != 0) category.id.toString() else System.currentTimeMillis().toString()
+        val data = mapOf(
+            "id" to category.id,
+            "nameAr" to category.nameAr,
+            "nameEn" to category.nameEn,
+            "nameFr" to category.nameFr,
+            "iconName" to category.iconName,
+            "colorHex" to category.colorHex,
+            "budgetLimit" to category.budgetLimit,
+            "isCustom" to category.isCustom
+        )
         try {
             fs.collection("users")
                 .document(userId)
                 .collection("categories")
-                .document(category.id.toString())
-                .set(category)
+                .document(docId)
+                .set(data)
                 .await()
         } catch (_: Exception) {
             // Silently handle offline/error state
@@ -64,12 +112,22 @@ object FirestoreSyncManager {
 
     suspend fun uploadSavingsGoal(userId: String, goal: SavingsGoalEntity) = withContext(Dispatchers.IO) {
         val fs = firestore ?: return@withContext
+        val docId = if (goal.id != 0) goal.id.toString() else System.currentTimeMillis().toString()
+        val data = mapOf(
+            "id" to goal.id,
+            "title" to goal.title,
+            "targetAmount" to goal.targetAmount,
+            "currentAmount" to goal.currentAmount,
+            "targetDateEpochMs" to goal.targetDateEpochMs,
+            "iconName" to goal.iconName,
+            "colorHex" to goal.colorHex
+        )
         try {
             fs.collection("users")
                 .document(userId)
                 .collection("goals")
-                .document(goal.id.toString())
-                .set(goal)
+                .document(docId)
+                .set(data)
                 .await()
         } catch (_: Exception) {
             // Silently handle offline/error state
@@ -78,12 +136,22 @@ object FirestoreSyncManager {
 
     suspend fun uploadDebt(userId: String, debt: DebtEntity) = withContext(Dispatchers.IO) {
         val fs = firestore ?: return@withContext
+        val docId = if (debt.id != 0) debt.id.toString() else System.currentTimeMillis().toString()
+        val data = mapOf(
+            "id" to debt.id,
+            "title" to debt.title,
+            "totalAmount" to debt.totalAmount,
+            "remainingAmount" to debt.remainingAmount,
+            "monthlyInstallment" to debt.monthlyInstallment,
+            "dueDay" to debt.dueDay,
+            "notes" to debt.notes
+        )
         try {
             fs.collection("users")
                 .document(userId)
                 .collection("debts")
-                .document(debt.id.toString())
-                .set(debt)
+                .document(docId)
+                .set(data)
                 .await()
         } catch (_: Exception) {
             // Silently handle offline/error state
@@ -92,12 +160,23 @@ object FirestoreSyncManager {
 
     suspend fun uploadRecurringExpense(userId: String, recurring: RecurringExpenseEntity) = withContext(Dispatchers.IO) {
         val fs = firestore ?: return@withContext
+        val docId = if (recurring.id != 0) recurring.id.toString() else System.currentTimeMillis().toString()
+        val data = mapOf(
+            "id" to recurring.id,
+            "title" to recurring.title,
+            "amount" to recurring.amount,
+            "categoryId" to recurring.categoryId,
+            "dayOfMonth" to recurring.dayOfMonth,
+            "isAutoDeduct" to recurring.isAutoDeduct,
+            "isEnabled" to recurring.isEnabled,
+            "notes" to recurring.notes
+        )
         try {
             fs.collection("users")
                 .document(userId)
                 .collection("recurring")
-                .document(recurring.id.toString())
-                .set(recurring)
+                .document(docId)
+                .set(data)
                 .await()
         } catch (_: Exception) {
             // Silently handle offline/error state
@@ -130,64 +209,168 @@ object FirestoreSyncManager {
         try {
             val userRef = fs.collection("users").document(userId)
 
-            // 1. Download Salary
+            // 1. Download Salary Settings
             val salaryDoc = userRef.collection("settings").document("salary").get().await()
             if (salaryDoc.exists()) {
-                val salary = salaryDoc.toObject(SalaryEntity::class.java)
-                if (salary != null) {
-                    repository.saveSalary(salary)
-                    itemCount++
-                }
+                val id = salaryDoc.getIntVal("id", 1)
+                val monthlySalary = salaryDoc.getDoubleVal("monthlySalary")
+                val currencySymbol = salaryDoc.getString("currencySymbol") ?: "ر.س"
+                val paydayOfMonth = salaryDoc.getIntVal("paydayOfMonth", 27)
+                val monthYearKey = salaryDoc.getString("monthYearKey") ?: ""
+
+                val salary = SalaryEntity(
+                    id = id,
+                    monthlySalary = if (monthlySalary > 0) monthlySalary else 10000.0,
+                    currencySymbol = currencySymbol,
+                    paydayOfMonth = paydayOfMonth,
+                    monthYearKey = monthYearKey
+                )
+                repository.saveSalary(salary)
+                itemCount++
             }
 
             // 2. Download Categories
             val categoriesDocs = userRef.collection("categories").get().await()
             for (doc in categoriesDocs.documents) {
-                val cat = doc.toObject(CategoryEntity::class.java)
-                if (cat != null) {
-                    repository.addCategory(cat)
-                    itemCount++
-                }
+                val id = doc.getIntVal("id", doc.id.toIntOrNull() ?: 0)
+                val nameAr = doc.getString("nameAr") ?: doc.getString("name") ?: ""
+                if (nameAr.isBlank() && doc.getString("nameEn").isNullOrBlank()) continue
+                val nameEn = doc.getString("nameEn") ?: ""
+                val nameFr = doc.getString("nameFr") ?: ""
+                val iconName = doc.getString("iconName") ?: "category"
+                val colorHex = doc.getString("colorHex") ?: "#4F46E5"
+                val budgetLimit = doc.getDoubleVal("budgetLimit")
+                val isCustom = doc.getBoolean("isCustom") ?: false
+
+                val cat = CategoryEntity(
+                    id = id,
+                    nameAr = nameAr,
+                    nameEn = nameEn,
+                    nameFr = nameFr,
+                    iconName = iconName,
+                    colorHex = colorHex,
+                    budgetLimit = budgetLimit,
+                    isCustom = isCustom
+                )
+                repository.addCategory(cat)
+                itemCount++
             }
 
             // 3. Download Transactions
             val txDocs = userRef.collection("transactions").get().await()
             for (doc in txDocs.documents) {
-                val tx = doc.toObject(TransactionEntity::class.java)
-                if (tx != null) {
-                    repository.addTransaction(tx)
-                    itemCount++
-                }
+                val id = doc.getLongVal("id", doc.id.toLongOrNull() ?: 0L)
+                val title = doc.getString("title") ?: doc.getString("name") ?: ""
+                if (title.isBlank()) continue
+                val amount = doc.getDoubleVal("amount")
+                val categoryId = doc.getIntVal("categoryId", 1)
+                val dateEpochMs = doc.getLongVal("dateEpochMs", System.currentTimeMillis())
+
+                val typeStr = doc.getString("type") ?: "EXPENSE"
+                val type = try { TransactionType.valueOf(typeStr) } catch (_: Exception) { TransactionType.EXPENSE }
+
+                val methodStr = doc.getString("paymentMethod") ?: "CASH"
+                val paymentMethod = try { PaymentMethod.valueOf(methodStr) } catch (_: Exception) { PaymentMethod.CASH }
+
+                val notes = doc.getString("notes") ?: ""
+                val isRecurring = doc.getBoolean("isRecurring") ?: false
+                val isGooglePayImported = doc.getBoolean("isGooglePayImported") ?: false
+                val isSmsAutoImported = doc.getBoolean("isSmsAutoImported") ?: false
+                val isConfirmed = doc.getBoolean("isConfirmed") ?: true
+
+                val tx = TransactionEntity(
+                    id = id,
+                    title = title,
+                    amount = amount,
+                    categoryId = categoryId,
+                    dateEpochMs = dateEpochMs,
+                    type = type,
+                    paymentMethod = paymentMethod,
+                    notes = notes,
+                    isRecurring = isRecurring,
+                    isGooglePayImported = isGooglePayImported,
+                    isSmsAutoImported = isSmsAutoImported,
+                    isConfirmed = isConfirmed
+                )
+                repository.addTransaction(tx)
+                itemCount++
             }
 
             // 4. Download Savings Goals
             val goalDocs = userRef.collection("goals").get().await()
             for (doc in goalDocs.documents) {
-                val goal = doc.toObject(SavingsGoalEntity::class.java)
-                if (goal != null) {
-                    repository.addSavingsGoal(goal)
-                    itemCount++
-                }
+                val id = doc.getIntVal("id", doc.id.toIntOrNull() ?: 0)
+                val title = doc.getString("title") ?: ""
+                if (title.isBlank()) continue
+                val targetAmount = doc.getDoubleVal("targetAmount")
+                val currentAmount = doc.getDoubleVal("currentAmount")
+                val targetDateEpochMs = doc.getLongVal("targetDateEpochMs", System.currentTimeMillis())
+                val iconName = doc.getString("iconName") ?: "savings"
+                val colorHex = doc.getString("colorHex") ?: "#0F766E"
+
+                val goal = SavingsGoalEntity(
+                    id = id,
+                    title = title,
+                    targetAmount = targetAmount,
+                    currentAmount = currentAmount,
+                    targetDateEpochMs = targetDateEpochMs,
+                    iconName = iconName,
+                    colorHex = colorHex
+                )
+                repository.addSavingsGoal(goal)
+                itemCount++
             }
 
             // 5. Download Debts
             val debtDocs = userRef.collection("debts").get().await()
             for (doc in debtDocs.documents) {
-                val debt = doc.toObject(DebtEntity::class.java)
-                if (debt != null) {
-                    repository.addDebt(debt)
-                    itemCount++
-                }
+                val id = doc.getIntVal("id", doc.id.toIntOrNull() ?: 0)
+                val title = doc.getString("title") ?: ""
+                if (title.isBlank()) continue
+                val totalAmount = doc.getDoubleVal("totalAmount")
+                val remainingAmount = doc.getDoubleVal("remainingAmount")
+                val monthlyInstallment = doc.getDoubleVal("monthlyInstallment")
+                val dueDay = doc.getIntVal("dueDay", 1)
+                val notes = doc.getString("notes") ?: ""
+
+                val debt = DebtEntity(
+                    id = id,
+                    title = title,
+                    totalAmount = totalAmount,
+                    remainingAmount = remainingAmount,
+                    monthlyInstallment = monthlyInstallment,
+                    dueDay = dueDay,
+                    notes = notes
+                )
+                repository.addDebt(debt)
+                itemCount++
             }
 
             // 6. Download Recurring Expenses
             val recurringDocs = userRef.collection("recurring").get().await()
             for (doc in recurringDocs.documents) {
-                val rec = doc.toObject(RecurringExpenseEntity::class.java)
-                if (rec != null) {
-                    repository.addRecurringExpense(rec)
-                    itemCount++
-                }
+                val id = doc.getIntVal("id", doc.id.toIntOrNull() ?: 0)
+                val title = doc.getString("title") ?: ""
+                if (title.isBlank()) continue
+                val amount = doc.getDoubleVal("amount")
+                val categoryId = doc.getIntVal("categoryId", 1)
+                val dayOfMonth = doc.getIntVal("dayOfMonth", 1)
+                val isAutoDeduct = doc.getBoolean("isAutoDeduct") ?: true
+                val isEnabled = doc.getBoolean("isEnabled") ?: true
+                val notes = doc.getString("notes") ?: ""
+
+                val rec = RecurringExpenseEntity(
+                    id = id,
+                    title = title,
+                    amount = amount,
+                    categoryId = categoryId,
+                    dayOfMonth = dayOfMonth,
+                    isAutoDeduct = isAutoDeduct,
+                    isEnabled = isEnabled,
+                    notes = notes
+                )
+                repository.addRecurringExpense(rec)
+                itemCount++
             }
 
             return@withContext (itemCount > 0)
