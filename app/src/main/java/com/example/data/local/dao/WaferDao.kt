@@ -22,6 +22,9 @@ interface WaferDao {
     @Query("SELECT * FROM salary_settings WHERE id = 1")
     fun getSalarySetting(): Flow<SalaryEntity?>
 
+    @Query("SELECT * FROM salary_settings WHERE id = 1")
+    suspend fun getSalarySettingOneShot(): SalaryEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrUpdateSalary(salary: SalaryEntity)
 

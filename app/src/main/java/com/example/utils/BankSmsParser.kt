@@ -160,13 +160,32 @@ object BankSmsParser {
         }
     }
 
-    fun toTransactionEntity(parsed: ParsedSmsTransaction, lang: String = "ar"): TransactionEntity {
+    fun getFormattedNote(merchant: String, lang: String = "ar"): String {
         val notePattern = LocalizationUtils.getString("sms_parser_unconfirmed_note", lang)
-        val formattedNote = try {
-            String.format(notePattern, parsed.merchant)
+        return try {
+            String.format(notePattern, merchant)
         } catch (_: Exception) {
-            "SMS (${parsed.merchant})"
+            "SMS ($merchant)"
         }
+    }
+
+    fun isDuplicateTransaction(
+        existingTransactions: List<TransactionEntity>,
+        parsed: ParsedSmsTransaction
+    ): Boolean {
+        val merchantLower = parsed.merchant.lowercase().trim()
+        return existingTransactions.any { existing ->
+            val amountMatches = kotlin.math.abs(existing.amount - parsed.amount) < 0.01
+            val timeMatches = kotlin.math.abs(existing.dateEpochMs - parsed.dateEpochMs) < 120000L || existing.dateEpochMs == parsed.dateEpochMs
+            val textMatches = existing.title.equals(parsed.title, ignoreCase = true) ||
+                    (merchantLower.isNotBlank() && existing.notes.lowercase().contains(merchantLower)) ||
+                    (merchantLower.isNotBlank() && existing.title.lowercase().contains(merchantLower))
+            amountMatches && (timeMatches || textMatches)
+        }
+    }
+
+    fun toTransactionEntity(parsed: ParsedSmsTransaction, lang: String = "ar"): TransactionEntity {
+        val formattedNote = getFormattedNote(parsed.merchant, lang)
 
         return TransactionEntity(
             title = parsed.title,

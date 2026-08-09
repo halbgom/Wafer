@@ -39,19 +39,22 @@ class BankSmsReceiver : BroadcastReceiver() {
             val pendingResult = goAsync()
             CoroutineScope(Dispatchers.IO).launch {
                 try {
-                    val calendar = java.util.Calendar.getInstance().apply {
-                        set(java.util.Calendar.DAY_OF_MONTH, 1)
-                        set(java.util.Calendar.HOUR_OF_DAY, 0)
-                        set(java.util.Calendar.MINUTE, 0)
-                        set(java.util.Calendar.SECOND, 0)
-                        set(java.util.Calendar.MILLISECOND, 0)
-                    }
-                    val minAllowedDate = calendar.timeInMillis
-                    if (timestamp < minAllowedDate) {
+                    val db = WaferDatabase.getDatabase(context)
+                    val salarySetting = db.waferDao().getSalarySettingOneShot()
+                    val payday = salarySetting?.paydayOfMonth ?: 27
+                    val activeCycle = com.example.utils.SalaryCycleUtils.getSalaryCycle(payday = payday, offsetMonths = 0)
+
+                    // 1. Enforce active salary cycle range (ignore older/outside SMS)
+                    if (timestamp < activeCycle.startDateMs || timestamp > activeCycle.endDateMs) {
                         return@launch
                     }
 
-                    val db = com.example.data.local.WaferDatabase.getDatabase(context)
+                    // 2. Prevent duplicate transaction insertion
+                    val recentTx = db.waferDao().getRecentTransactionsList()
+                    if (BankSmsParser.isDuplicateTransaction(recentTx, parsedTx)) {
+                        return@launch
+                    }
+
                     val entity = BankSmsParser.toTransactionEntity(parsedTx)
                     val insertedId = db.waferDao().insertTransaction(entity)
 

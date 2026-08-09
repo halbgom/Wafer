@@ -25,14 +25,9 @@ object SmsInboxScanner {
             )
 
             val db = WaferDatabase.getDatabase(context)
-            val calendar = java.util.Calendar.getInstance().apply {
-                set(java.util.Calendar.DAY_OF_MONTH, 1)
-                set(java.util.Calendar.HOUR_OF_DAY, 0)
-                set(java.util.Calendar.MINUTE, 0)
-                set(java.util.Calendar.SECOND, 0)
-                set(java.util.Calendar.MILLISECOND, 0)
-            }
-            val minAllowedDate = calendar.timeInMillis
+            val salarySetting = db.waferDao().getSalarySettingOneShot()
+            val payday = salarySetting?.paydayOfMonth ?: 27
+            val activeCycle = SalaryCycleUtils.getSalaryCycle(payday = payday, offsetMonths = 0)
 
             val recentTx = db.waferDao().getRecentTransactionsList()
             val currentUser = try {
@@ -49,9 +44,12 @@ object SmsInboxScanner {
                 while (c.moveToNext()) {
                     val date = if (dateIdx >= 0) c.getLong(dateIdx) else System.currentTimeMillis()
                     
-                    // App Install Date Boundary: ignore older SMS before install date
-                    if (date < minAllowedDate) {
+                    // Salary Cycle Range Boundary: ignore older SMS before active cycle start
+                    if (date < activeCycle.startDateMs) {
                         break // Cursor is ordered date DESC, so all subsequent messages are older
+                    }
+                    if (date > activeCycle.endDateMs) {
+                        continue
                     }
 
                     val address = if (addressIdx >= 0) c.getString(addressIdx) ?: "" else ""
@@ -59,10 +57,7 @@ object SmsInboxScanner {
 
                     val parsed = BankSmsParser.parseMessage(body, address, date)
                     if (parsed != null) {
-                        // Check if a similar transaction was already imported (same amount & date within 60s)
-                        val isDuplicate = recentTx.any { existing ->
-                            existing.amount == parsed.amount && abs(existing.dateEpochMs - parsed.dateEpochMs) < 60000L
-                        }
+                        val isDuplicate = BankSmsParser.isDuplicateTransaction(recentTx, parsed)
 
                         if (!isDuplicate) {
                             val entity = BankSmsParser.toTransactionEntity(parsed)
