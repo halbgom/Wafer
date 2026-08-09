@@ -44,8 +44,9 @@ class BankSmsReceiver : BroadcastReceiver() {
                     val payday = salarySetting?.paydayOfMonth ?: 27
                     val activeCycle = com.example.utils.SalaryCycleUtils.getSalaryCycle(payday = payday, offsetMonths = 0)
 
-                    // 1. Enforce active salary cycle range (ignore older/outside SMS)
-                    if (timestamp < activeCycle.startDateMs || timestamp > activeCycle.endDateMs) {
+                    // 1. Enforce active salary cycle range (from start of active salary cycle to current day)
+                    val now = System.currentTimeMillis()
+                    if (timestamp < activeCycle.startDateMs || timestamp > now) {
                         return@launch
                     }
 

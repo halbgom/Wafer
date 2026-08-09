@@ -219,13 +219,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         initialValue = SalaryCycleUtils.getAvailableCycles(payday = 27, count = 12, lang = "ar")
     )
 
-    // Transactions filtered specifically by the active salary cycle date range
+    // Transactions filtered specifically by the active salary cycle date range (from cycle start to current day for active cycle)
     val cycleTransactions: StateFlow<List<TransactionEntity>> = combine(
         transactionsState,
-        currentSalaryCycle
-    ) { transactions, cycle ->
+        currentSalaryCycle,
+        _selectedCycleOffset
+    ) { transactions, cycle, offset ->
+        val now = System.currentTimeMillis()
+        val endLimit = if (offset == 0) minOf(cycle.endDateMs, now) else cycle.endDateMs
         transactions.filter { tx ->
-            tx.dateEpochMs in cycle.startDateMs..cycle.endDateMs
+            tx.dateEpochMs in cycle.startDateMs..endLimit
         }
     }.stateIn(
         scope = viewModelScope,
@@ -727,7 +730,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun saveInitialPreferences(lang: String, curr: String) {
+    fun saveInitialPreferences(lang: String, curr: String, salaryAmount: Double = 10000.0, payday: Int = 27) {
         viewModelScope.launch(Dispatchers.IO) {
             val now = System.currentTimeMillis()
             val currentSettings = settingsState.value ?: AppSettingsEntity()
@@ -742,7 +745,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             repository.updateSettings(updatedSettings)
 
             val currentSalary = salaryState.value ?: SalaryEntity()
-            repository.saveSalary(currentSalary.copy(currencySymbol = curr))
+            repository.saveSalary(
+                currentSalary.copy(
+                    monthlySalary = salaryAmount,
+                    currencySymbol = curr,
+                    paydayOfMonth = payday
+                )
+            )
         }
     }
 

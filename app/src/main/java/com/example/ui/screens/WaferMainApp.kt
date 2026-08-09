@@ -232,14 +232,16 @@ fun WaferMainApp(
         return
     }
 
-    // 2. Initial Preferences Setup Screen Gate (Language & Currency Selection right after login)
+    // 2. Initial Preferences Setup Screen Gate (Language, Currency, Salary & Payday Selection)
     val hasCompletedPreferencesSetup = settingsState?.hasCompletedPreferencesSetup ?: false
     if (!hasCompletedPreferencesSetup) {
         PreferencesSetupScreen(
             initialLanguage = currentLang,
             initialCurrency = currSymbol,
-            onSavePreferences = { lang, curr ->
-                viewModel.saveInitialPreferences(lang, curr)
+            initialSalary = salaryState?.monthlySalary ?: 10000.0,
+            initialPayday = salaryState?.paydayOfMonth ?: 27,
+            onSavePreferences = { lang, curr, salary, payday ->
+                viewModel.saveInitialPreferences(lang, curr, salary, payday)
             }
         )
         return

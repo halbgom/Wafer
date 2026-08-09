@@ -44,11 +44,12 @@ object SmsInboxScanner {
                 while (c.moveToNext()) {
                     val date = if (dateIdx >= 0) c.getLong(dateIdx) else System.currentTimeMillis()
                     
+                    val now = System.currentTimeMillis()
                     // Salary Cycle Range Boundary: ignore older SMS before active cycle start
                     if (date < activeCycle.startDateMs) {
                         break // Cursor is ordered date DESC, so all subsequent messages are older
                     }
-                    if (date > activeCycle.endDateMs) {
+                    if (date > now) {
                         continue
                     }
 
