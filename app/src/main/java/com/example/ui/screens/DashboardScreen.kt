@@ -77,6 +77,7 @@ import com.example.data.local.entities.PaymentMethod
 import com.example.data.local.entities.SalaryEntity
 import com.example.data.local.entities.TransactionEntity
 import com.example.data.local.entities.TransactionType
+import com.example.ui.components.AdBannerComponent
 import com.example.ui.components.BudgetAlertBanner
 import com.example.ui.components.EditTransactionDialog
 import com.example.ui.components.EmptyStateGuide
@@ -108,7 +109,9 @@ fun DashboardScreen(
     onNavigateToTransactions: () -> Unit,
     onNavigateToCategories: () -> Unit,
     onNavigateToGoals: () -> Unit,
-    onNavigateToDebts: () -> Unit = {}
+    onNavigateToDebts: () -> Unit = {},
+    isProUser: Boolean = false,
+    appliedPromoCode: String? = null
 ) {
     fun getString(key: String): String = LocalizationUtils.getString(key, currentLanguage)
 
@@ -749,6 +752,13 @@ fun DashboardScreen(
                         }
                     )
                 }
+            }
+
+            item {
+                AdBannerComponent(
+                    isProUser = isProUser,
+                    appliedPromoCode = appliedPromoCode
+                )
             }
 
             item { Spacer(modifier = Modifier.height(24.dp)) }

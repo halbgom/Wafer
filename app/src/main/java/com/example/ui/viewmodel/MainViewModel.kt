@@ -152,13 +152,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun activateProVersion(promoCode: String = "IN_APP_PURCHASE") {
         viewModelScope.launch(Dispatchers.IO) {
             val current = settingsState.value ?: AppSettingsEntity()
-            repository.updateSettings(
-                current.copy(
-                    isProUser = true,
-                    appliedPromoCode = promoCode
-                )
+            val updated = current.copy(
+                isProUser = true,
+                appliedPromoCode = promoCode
             )
+            repository.updateSettings(updated)
             _userMessage.value = "تم تفعيل النسخة الكاملة (Pro) مدى الحياة بنجاح! 🎉"
+
+            val currentUser = try {
+                com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+            } catch (_: Exception) { null }
+            if (currentUser != null) {
+                com.example.data.remote.FirestoreSyncManager.uploadAppSettings(currentUser.uid, updated)
+            }
         }
     }
 
@@ -353,15 +359,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun updateSalary(newAmount: Double, currency: String, payday: Int) {
         viewModelScope.launch(Dispatchers.IO) {
-            repository.saveSalary(
-                SalaryEntity(
-                    id = 1,
-                    monthlySalary = newAmount,
-                    currencySymbol = currency,
-                    paydayOfMonth = payday
-                )
+            val updatedSalary = SalaryEntity(
+                id = 1,
+                monthlySalary = newAmount,
+                currencySymbol = currency,
+                paydayOfMonth = payday
             )
+            repository.saveSalary(updatedSalary)
             _userMessage.value = "تم تحديث بيانات الراتب بنجاح"
+
+            val currentUser = try {
+                com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+            } catch (_: Exception) { null }
+            if (currentUser != null) {
+                com.example.data.remote.FirestoreSyncManager.uploadSalary(currentUser.uid, updatedSalary)
+            }
         }
     }
 
@@ -634,7 +646,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     transactions = transactionsState.value,
                     goals = goalsState.value,
                     debts = debtsState.value,
-                    recurring = recurringState.value
+                    recurring = recurringState.value,
+                    appSettings = settingsState.value
                 )
                 if (restored) {
                     _userMessage.value = "cloud_sync_restored_success"
@@ -662,7 +675,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     transactions = transactionsState.value,
                     goals = goalsState.value,
                     debts = debtsState.value,
-                    recurring = recurringState.value
+                    recurring = recurringState.value,
+                    appSettings = settingsState.value
                 )
                 if (restored) {
                     _userMessage.value = "cloud_sync_restored_success"
@@ -745,13 +759,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             repository.updateSettings(updatedSettings)
 
             val currentSalary = salaryState.value ?: SalaryEntity()
-            repository.saveSalary(
-                currentSalary.copy(
-                    monthlySalary = salaryAmount,
-                    currencySymbol = curr,
-                    paydayOfMonth = payday
-                )
+            val updatedSalary = currentSalary.copy(
+                monthlySalary = salaryAmount,
+                currencySymbol = curr,
+                paydayOfMonth = payday
             )
+            repository.saveSalary(updatedSalary)
+
+            val currentUser = try {
+                com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+            } catch (_: Exception) { null }
+            if (currentUser != null) {
+                com.example.data.remote.FirestoreSyncManager.uploadAppSettings(currentUser.uid, updatedSettings)
+                com.example.data.remote.FirestoreSyncManager.uploadSalary(currentUser.uid, updatedSalary)
+            }
         }
     }
 

@@ -114,6 +114,7 @@ dependencies {
   implementation(libs.androidx.credentials.play.services)
   implementation(libs.googleid)
   implementation(libs.play.services.auth)
+  implementation("com.google.android.gms:play-services-ads:23.0.0")
   implementation(libs.androidx.biometric)
   implementation(libs.firebase.appcheck.recaptcha)
   implementation(libs.kotlinx.coroutines.android)

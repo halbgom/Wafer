@@ -70,11 +70,14 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.data.local.entities.CategoryEntity
 import com.example.data.local.entities.PaymentMethod
+import com.example.data.local.entities.SalaryEntity
 import com.example.data.local.entities.TransactionEntity
 import com.example.data.local.entities.TransactionType
+import com.example.ui.components.AdBannerComponent
 import com.example.ui.components.EditTransactionDialog
 import com.example.ui.viewmodel.TransactionFilter
 import com.example.utils.LocalizationUtils
+import com.example.utils.SalaryCycleUtils
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -84,6 +87,7 @@ import java.util.Locale
 fun TransactionsScreen(
     transactions: List<TransactionEntity>,
     categories: List<CategoryEntity>,
+    salarySetting: SalaryEntity? = null,
     filterState: TransactionFilter,
     currencySymbol: String,
     currentLanguage: String = "ar",
@@ -94,10 +98,28 @@ fun TransactionsScreen(
     onDeleteTransaction: (TransactionEntity) -> Unit,
     onDeleteTransactions: (List<TransactionEntity>) -> Unit = {},
     onConfirmSmsTransaction: (TransactionEntity) -> Unit = {},
-    onUpdateTransaction: (TransactionEntity) -> Unit = {}
+    onUpdateTransaction: (TransactionEntity) -> Unit = {},
+    isProUser: Boolean = false,
+    appliedPromoCode: String? = null
 ) {
     fun getString(key: String): String = LocalizationUtils.getString(key, currentLanguage)
     val context = LocalContext.current
+
+    val currentCycle by remember(salarySetting) {
+        derivedStateOf {
+            SalaryCycleUtils.getSalaryCycle(payday = salarySetting?.paydayOfMonth ?: 27)
+        }
+    }
+
+    val currentCycleTransactions by remember(transactions, salarySetting) {
+        derivedStateOf {
+            val cycle = currentCycle
+            transactions.filter { tx ->
+                tx.dateEpochMs >= cycle.startDateMs &&
+                tx.dateEpochMs <= cycle.endDateMs
+            }
+        }
+    }
 
     var selectedIds by remember { mutableStateOf(setOf<Long>()) }
     val isMultiSelectMode = selectedIds.isNotEmpty()
@@ -157,15 +179,15 @@ fun TransactionsScreen(
                         // Select All / Deselect All Button
                         IconButton(
                             onClick = {
-                                selectedIds = if (selectedIds.size == transactions.size) {
+                                selectedIds = if (selectedIds.size == currentCycleTransactions.size) {
                                     emptySet()
                                 } else {
-                                    transactions.map { it.id }.toSet()
+                                    currentCycleTransactions.map { it.id }.toSet()
                                 }
                             }
                         ) {
                             Icon(
-                                imageVector = if (selectedIds.size == transactions.size) Icons.Default.Deselect else Icons.Default.SelectAll,
+                                imageVector = if (selectedIds.size == currentCycleTransactions.size) Icons.Default.Deselect else Icons.Default.SelectAll,
                                 contentDescription = getString("transactions_select_all"),
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer
                             )
@@ -174,7 +196,7 @@ fun TransactionsScreen(
                         // Share Selected Transactions
                         IconButton(
                             onClick = {
-                                val selectedTxs = transactions.filter { it.id in selectedIds }
+                                val selectedTxs = currentCycleTransactions.filter { it.id in selectedIds }
                                 shareTransactions(context, selectedTxs, catMap, currencySymbol, currentLanguage)
                             }
                         ) {
@@ -188,7 +210,7 @@ fun TransactionsScreen(
                         // Delete Selected Transactions
                         IconButton(
                             onClick = {
-                                val selectedTxs = transactions.filter { it.id in selectedIds }
+                                val selectedTxs = currentCycleTransactions.filter { it.id in selectedIds }
                                 if (selectedTxs.isNotEmpty()) {
                                     onDeleteTransactions(selectedTxs)
                                     selectedIds = emptySet()
@@ -298,7 +320,7 @@ fun TransactionsScreen(
         Spacer(modifier = Modifier.height(8.dp))
 
         // Transactions List
-        if (transactions.isEmpty()) {
+        if (currentCycleTransactions.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -317,7 +339,7 @@ fun TransactionsScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = PaddingValues(bottom = 80.dp)
             ) {
-                items(transactions, key = { it.id }) { tx ->
+                items(currentCycleTransactions, key = { it.id }) { tx ->
                     val isSelected = tx.id in selectedIds
                     val cat = catMap[tx.categoryId]
                     val catName = cat?.getLocalizedName(currentLanguage) ?: getString("transactions_all_categories")
@@ -585,6 +607,13 @@ fun TransactionsScreen(
                                 }
                             }
                         }
+                    )
+                }
+
+                item {
+                    AdBannerComponent(
+                        isProUser = isProUser,
+                        appliedPromoCode = appliedPromoCode
                     )
                 }
             }

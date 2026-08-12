@@ -170,6 +170,13 @@ fun WaferMainApp(
     }
     val isUserLoggedIn = (!userEmail.isNullOrBlank() || firebaseUser != null) || isGuestMode
 
+    val currentUid = firebaseUser?.uid
+    LaunchedEffect(currentUid) {
+        if (!currentUid.isNullOrBlank() && !isGuestMode) {
+            viewModel.syncOnNewSignIn(currentUid)
+        }
+    }
+
     // Handle Back Press in Guest Mode to warn user before exit
     if (isGuestMode) {
         androidx.activity.compose.BackHandler {
@@ -431,7 +438,9 @@ fun WaferMainApp(
                             analyticsSubTab = 4
                             selectedTab = NavigationTab.ANALYTICS
                         },
-                        debts = debtsState
+                        debts = debtsState,
+                        isProUser = isProUser,
+                        appliedPromoCode = settingsState?.appliedPromoCode ?: ""
                     )
 
                     NavigationTab.ANALYTICS -> AnalyticsScreen(
@@ -446,6 +455,7 @@ fun WaferMainApp(
                         currentLanguage = currentLang,
                         initialSubTab = analyticsSubTab,
                         isProUser = isProUser,
+                        appliedPromoCode = settingsState?.appliedPromoCode ?: "",
                         onOpenPaywall = {
                             paywallFeatureTitle = LocalizationUtils.getString("pro_feature_ai", currentLang)
                             showPaywallDialog = true

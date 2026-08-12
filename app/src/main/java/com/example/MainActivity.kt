@@ -59,6 +59,15 @@ class MainActivity : FragmentActivity() {
             // Handle offline/no-auth manager initialization gracefully
         }
 
+        // Initialize Google Mobile Ads SDK on a background thread
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            try {
+                com.google.android.gms.ads.MobileAds.initialize(this@MainActivity) {}
+            } catch (_: Exception) {
+                // Silently handle if offline or missing play services
+            }
+        }
+
         try {
             setContent {
                 val settingsState by mainViewModel.settingsState.collectAsState()

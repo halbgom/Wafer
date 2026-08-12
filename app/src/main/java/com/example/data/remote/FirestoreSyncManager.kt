@@ -1,5 +1,6 @@
 package com.example.data.remote
 
+import com.example.data.local.entities.AppSettingsEntity
 import com.example.data.local.entities.CategoryEntity
 import com.example.data.local.entities.DebtEntity
 import com.example.data.local.entities.PaymentMethod
@@ -78,6 +79,35 @@ object FirestoreSyncManager {
                 .document(userId)
                 .collection("settings")
                 .document("salary")
+                .set(data)
+                .await()
+        } catch (_: Exception) {
+            // Silently handle offline/error state
+        }
+    }
+
+    suspend fun uploadAppSettings(userId: String, settings: AppSettingsEntity) = withContext(Dispatchers.IO) {
+        val fs = firestore ?: return@withContext
+        val data = mapOf(
+            "id" to settings.id,
+            "language" to settings.language,
+            "currencyCode" to settings.currencyCode,
+            "isOnboardingCompleted" to settings.isOnboardingCompleted,
+            "hasCompletedPreferencesSetup" to settings.hasCompletedPreferencesSetup,
+            "userName" to settings.userName,
+            "userEmail" to settings.userEmail,
+            "isProUser" to settings.isProUser,
+            "appliedPromoCode" to settings.appliedPromoCode,
+            "isDarkMode" to settings.isDarkMode,
+            "themeMode" to settings.themeMode,
+            "accentColorHex" to settings.accentColorHex,
+            "lastSyncTimestamp" to System.currentTimeMillis()
+        )
+        try {
+            fs.collection("users")
+                .document(userId)
+                .collection("settings")
+                .document("app_settings")
                 .set(data)
                 .await()
         } catch (_: Exception) {
@@ -190,8 +220,10 @@ object FirestoreSyncManager {
         transactions: List<TransactionEntity>,
         goals: List<SavingsGoalEntity>,
         debts: List<DebtEntity> = emptyList(),
-        recurring: List<RecurringExpenseEntity> = emptyList()
+        recurring: List<RecurringExpenseEntity> = emptyList(),
+        appSettings: AppSettingsEntity? = null
     ) = withContext(Dispatchers.IO) {
+        if (appSettings != null) uploadAppSettings(userId, appSettings)
         if (salary != null) uploadSalary(userId, salary)
         categories.forEach { uploadCategory(userId, it) }
         transactions.forEach { uploadTransaction(userId, it) }
@@ -208,6 +240,37 @@ object FirestoreSyncManager {
         var itemCount = 0
         try {
             val userRef = fs.collection("users").document(userId)
+
+            // 0. Download App Settings (from users/{userId}/settings/app_settings)
+            val appSettingsDoc = userRef.collection("settings").document("app_settings").get().await()
+            if (appSettingsDoc.exists()) {
+                val currentLocalSettings = repository.getAppSettingsOneShot() ?: AppSettingsEntity()
+                val lang = appSettingsDoc.getString("language") ?: currentLocalSettings.language
+                val currCode = appSettingsDoc.getString("currencyCode") ?: currentLocalSettings.currencyCode
+                val isPro = appSettingsDoc.getBoolean("isProUser") ?: currentLocalSettings.isProUser
+                val promo = appSettingsDoc.getString("appliedPromoCode") ?: currentLocalSettings.appliedPromoCode
+                val uName = appSettingsDoc.getString("userName") ?: currentLocalSettings.userName
+                val uEmail = appSettingsDoc.getString("userEmail") ?: currentLocalSettings.userEmail
+                val isDark = appSettingsDoc.getBoolean("isDarkMode") ?: currentLocalSettings.isDarkMode
+                val theme = appSettingsDoc.getString("themeMode") ?: currentLocalSettings.themeMode
+                val accent = appSettingsDoc.getString("accentColorHex") ?: currentLocalSettings.accentColorHex
+
+                val restoredSettings = currentLocalSettings.copy(
+                    language = lang,
+                    currencyCode = currCode,
+                    isProUser = isPro,
+                    appliedPromoCode = promo,
+                    hasCompletedPreferencesSetup = true,
+                    isOnboardingCompleted = true,
+                    userName = uName,
+                    userEmail = uEmail,
+                    isDarkMode = isDark,
+                    themeMode = theme,
+                    accentColorHex = accent
+                )
+                repository.updateSettings(restoredSettings)
+                itemCount++
+            }
 
             // 1. Download Salary Settings
             val salaryDoc = userRef.collection("settings").document("salary").get().await()
@@ -226,6 +289,15 @@ object FirestoreSyncManager {
                     monthYearKey = monthYearKey
                 )
                 repository.saveSalary(salary)
+
+                // Skip preferences setup if salary settings exist in cloud
+                val currentLocalSettings = repository.getAppSettingsOneShot() ?: AppSettingsEntity()
+                repository.updateSettings(
+                    currentLocalSettings.copy(
+                        hasCompletedPreferencesSetup = true,
+                        isOnboardingCompleted = true
+                    )
+                )
                 itemCount++
             }
 

@@ -153,6 +153,7 @@ class WaferRepository(private val dao: WaferDao) {
     suspend fun deleteSavingsGoal(goal: SavingsGoalEntity) = withContext(Dispatchers.IO) { dao.deleteSavingsGoal(goal) }
 
     suspend fun updateSettings(settings: AppSettingsEntity) = withContext(Dispatchers.IO) { dao.insertOrUpdateSettings(settings) }
+    suspend fun getAppSettingsOneShot(): AppSettingsEntity? = withContext(Dispatchers.IO) { dao.getAppSettingsOneShot() }
 
     // Import SMS bank transaction
     suspend fun importSmsTransaction(storeName: String, amount: Double, categoryId: Int): Long = withContext(Dispatchers.IO) {

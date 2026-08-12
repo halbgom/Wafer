@@ -74,6 +74,7 @@ fun AnalyticsScreen(
     currentLanguage: String = "ar",
     initialSubTab: Int = 0,
     isProUser: Boolean = false,
+    appliedPromoCode: String = "",
     onOpenPaywall: () -> Unit = {},
     onQueryChange: (String) -> Unit = {},
     onCategoryFilterChange: (Int?) -> Unit = {},
@@ -186,6 +187,7 @@ fun AnalyticsScreen(
             3 -> TransactionsScreen(
                 transactions = filteredTransactions,
                 categories = categories,
+                salarySetting = salarySetting,
                 filterState = filterState,
                 currencySymbol = currencySymbol,
                 currentLanguage = currentLanguage,
@@ -196,7 +198,9 @@ fun AnalyticsScreen(
                 onDeleteTransaction = onDeleteTransaction,
                 onDeleteTransactions = onDeleteTransactions,
                 onConfirmSmsTransaction = onConfirmSmsTransaction,
-                onUpdateTransaction = onUpdateTransaction
+                onUpdateTransaction = onUpdateTransaction,
+                isProUser = isProUser,
+                appliedPromoCode = appliedPromoCode
             )
 
             else -> DebtsScreen(
